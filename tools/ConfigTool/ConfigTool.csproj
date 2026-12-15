@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Konfigurations-Tool von Totally Elden Chaos (TotallyEldenChaos-Konfig.exe).
+    WPF auf .NET 10, als eine einzelne, eigenständige .exe veröffentlicht: Laufzeit und WPF stecken mit drin
+    (komprimiert), Spieler müssen nichts installieren. Native WPF-DLLs werden beim Start in einen Temp-Ordner entpackt.
+    Lizenzen der mitgelieferten .NET-Teile: THIRD-PARTY-NOTICES.md.
+    Bauen: dotnet publish -c Release (build.ps1 macht das automatisch und packt die .exe in die Zip).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <AssemblyName>TotallyEldenChaos-Konfig</AssemblyName>
+    <RootNamespace>ChaosConfig</RootNamespace>
+    <Version>0.2.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Totally Elden Chaos</Product>
+    <AssemblyTitle>Totally Elden Chaos - Konfiguration</AssemblyTitle>
+    <Description>Konfiguration von Totally Elden Chaos</Description>
+    <Copyright>GPL-3.0-or-later</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Cinzel and EB Garamond (SIL Open Font License, Fonts\OFL.txt), built into the .exe -->
+    <Resource Include="Fonts\*.ttf" />
+  </ItemGroup>
+
+  <!--
+    The .exe contains the .NET runtime and WPF (MIT, .NET Foundation). Their license and the runtime's own third-party
+    notices must travel with it: copy them from the runtime pack that was actually bundled into the publish folder.
+    Deploy.cmake puts them next to THIRD-PARTY-NOTICES.md in the TotallyEldenChaos folder.
+  -->
+  <Target Name="CopyDotNetNotices" AfterTargets="Publish">
+    <ItemGroup>
+      <_TecRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Error Condition="'@(_TecRuntimePack)' == ''" Text="Runtime pack Microsoft.NETCore.App not found, cannot copy the .NET license notices." />
+    <Copy SourceFiles="%(_TecRuntimePack.PackageDirectory)\LICENSE.TXT" DestinationFiles="$(PublishDir)DOTNET-LICENSE.txt" />
+    <Copy SourceFiles="%(_TecRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)DOTNET-THIRD-PARTY-NOTICES.txt" />
+  </Target>
+
+</Project>

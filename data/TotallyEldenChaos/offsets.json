@@ -1,0 +1,381 @@
+// Totally Elden Chaos – Patterns und Pointer-Ketten
+// -----------------------------------------------------------------------------
+// Werte aus der Cheat-Engine-Tabelle von The Grand Archives übernehmen
+// (siehe README, Abschnitt "Nach einem Spiel-Patch").
+// Kommentare (//) und abschließende Kommas sind erlaubt.
+//
+// Platzhalter:
+//   "pattern": ""        -> Pattern noch nicht eingetragen, abhängige Effekte bleiben aus
+//   "offsets": ["TODO"]  -> Kette noch nicht eingetragen, abhängige Effekte bleiben aus
+{
+  // Dateiversion(en) von eldenring.exe, mit denen diese Werte getestet wurden
+  // (Rechtsklick auf eldenring.exe -> Eigenschaften -> Details -> Dateiversion, z. B. "2.6.1.0").
+  // Weicht die laufende Version ab, warnt die Mod.
+  "testedGameVersions": [ "2.7.2.0" ],
+
+  // Pointer-Kette, die nur bei geladenem Spieler auflösbar ist (Ladebildschirm-Erkennung).
+  "playerValidityPointer": "PlayerIns",
+
+  "patterns": {
+    "WorldChrMan": {
+      // Aus ER_TGA_v1.19.3.CT (tga.baseData), gegen Spielversion 2.7.2.0 geprüft: genau 1 Treffer
+      "pattern": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 0F 48 39 88",
+      // Position des 32-Bit-Displacements ab Trefferanfang (bei "48 8B 05 ?? ?? ?? ??" = 3)
+      "offsetPosition": 3,
+      // Länge des Befehls; 0 = Befehl endet direkt hinter dem Displacement
+      "instructionLength": 7,
+      // RipRelative | CallRel32 | JmpRel32 | Direct
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf WorldChrMan (Spieler- und NPC-Instanzen)"
+    },
+    "GameDataMan": {
+      // Aus ER_TGA_v1.19.3.CT, gegen 2.7.2.0 geprüft: genau 1 Treffer
+      "pattern": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 05 48 8B 40 58 C3 C3",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf GameDataMan (Spielerdaten, Runen)"
+    },
+    "CSRegulationManager": {
+      // Aus ER_TGA_v1.19.3.CT (baseData), gegen 2.7.2.0 geprüft: genau 1 Treffer.
+      // Basis für Param-Patches (Spielparameter-Tabellen wie BuddyStoneParam).
+      "pattern": "48 8B 0D ?? ?? ?? ?? 48 85 C9 74 0B 4C 8B C0 48 8B D7",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf CSRegulationManager (Param-Tabellen)"
+    },
+    "MapItemMan": {
+      // Aus ER_TGA_v1.19.3.CT (baseData, auskommentiert; dort per Singleton-Finder), gegen 2.7.2.0 geprüft: genau 1 Treffer.
+      // 1. Parameter der Gegenstandsfunktion.
+      "pattern": "48 8B 0D ?? ?? ?? ?? C7 44 24 50 FF FF FF FF",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf MapItemMan"
+    },
+    "ItemGiveFunc": {
+      // Aus ER_TGA_v1.19.3.CT ("ItemGive_code": AOBScanModuleUnique("8B 02 83 F8 0A") - 0x52).
+      // Gegen 2.7.2.0 geprüft: 1 Treffer, Funktionsanfang mit Prolog "40 55 56 57 41 54 …".
+      "pattern": "8B 02 83 F8 0A",
+      "offsetPosition": -82,
+      "resolve": "Direct",
+      "description": "Spielfunktion zum Vergeben von Gegenständen (ItemGive)"
+    },
+    "GameMan": {
+      // Aus ER_TGA_v1.19.3.CT (baseData), gegen 2.7.2.0 geprüft: genau 1 Treffer. Für "Steuerung aus" (+0xBC4).
+      "pattern": "48 8B 05 ?? ?? ?? ?? 80 B8 ?? ?? ?? ?? 0D 0F 94 C0 C3",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf GameMan"
+    },
+    "CSLuaEventManager": {
+      // Aus ER_TGA_v1.19.3.CT (baseData, auskommentiert), gegen 2.7.2.0 geprüft: genau 1 Treffer.
+      // Befehl "cmp qword ptr [rip+disp32], 0" ist 8 Byte lang. Für Warps (Proxy +0x08, Imitation +0x18).
+      "pattern": "48 83 3D ?? ?? ?? ?? 00 48 8B F9 0F 84 ?? ?? ?? ?? 48",
+      "offsetPosition": 3,
+      "instructionLength": 8,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf CSLuaEventManager"
+    },
+    "LuaWarp": {
+      // Aus ER_TGA_v1.19.3.CT ("Warp_code": AOBScanModuleUnique("C3 ?? ?? ???????? 57 48 83 EC ?? 48 8B FA 44") + 2).
+      // Gegen 2.7.2.0 geprüft: 1 Treffer, Prolog "48 89 5C 24 10 57 48 83 EC 20".
+      "pattern": "C3 ?? ?? ?? ?? ?? ?? 57 48 83 EC ?? 48 8B FA 44",
+      "offsetPosition": 2,
+      "resolve": "Direct",
+      "description": "Spielfunktion für Warps zu Orten der Gnade"
+    },
+    "SpiritAshRangeCheck": {
+      // Aus eldenring_all-in-one_Hexinton-v8.0.4.CT ("Summon Spirit Ashes Anywhere", Teil zyzh2), gegen 2.7.2.0
+      // geprüft: genau 1 Treffer (+EA2C67). Abstandsprüfung zum Wiedergeburtsmonument:
+      //   mov rax,[rdi+28] / movss xmm2,[rax+84] / comiss / jb / movaps / mulss xmm1,xmm1 /
+      //   comiss xmm1,[rsi+3FC] / jna +46   <- Patch-Stelle (+31): "außer Reichweite → überspringen"
+      "pattern": "48 8B 47 ?? F3 0F 10 90 ?? ?? ?? ?? 0F 2F D0 72 03 0F 28 CA F3 0F 59 C9 0F 2F 8E ?? ?? ?? ?? 76 ??",
+      "offsetPosition": 31,
+      "resolve": "Direct",
+      "description": "Abstandsprüfung Geisterasche ↔ Wiedergeburtsmonument"
+    },
+    "ChrDbgFlags": {
+      // Aus eldenring_all-in-one_Hexinton-v8.0.4.CT (CHR_DBG_FLAGS: "cmp byte ptr [rip+X],0").
+      // Gegen 2.7.2.0 geprüft: genau 1 Treffer, Ziel +3D6D230, alle Flags 0. Kein Zeiger – der Block liegt direkt dort.
+      "pattern": "80 3D ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? 32 C0 48",
+      "offsetPosition": 2,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Globale Debug-Flags der Charaktere (No Dead, No Attack, Exterminate …)"
+    },
+    "WorldAreaTime": {
+      // Selbst ermittelt (nicht in der TGA-Tabelle): "mov rdx,[rip+X]" in der Bedingung EcTestIngameCurrentTime
+      // (vtable[1], 2.7.2.0: eldenring.exe+57E8EA). Gegen 2.7.2.0 geprüft: genau 1 Treffer, Ziel +3D70388.
+      // [Ziel] -> Zeitobjekt; Stunde/Minute/Sekunde gepackt im Qword +0x08 (Bits 34/39/45), Kopie bei +0x18.
+      "pattern": "48 8B 15 ?? ?? ?? ?? 32 DB 48 8B F1 48 85 D2 75",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "description": "Statischer Zeiger auf die Spielzeit (Tageszeit)"
+    },
+    "PlayAnimation": {
+      // Aus ER_TGA_v1.19.3.CT ("PlayAnimation_code": AOBScanModuleUnique("74 ?? 48 85 d2 74 ?? 48 8d 4c 24 50") - 0xD).
+      // Gegen 2.7.2.0 geprüft: 1 Treffer, Funktion eldenring.exe+C15F70 (Prolog "40 53 48 83 EC 40").
+      "pattern": "74 ?? 48 85 D2 74 ?? 48 8D 4C 24 50",
+      "offsetPosition": -13,
+      "resolve": "Direct",
+      "description": "Spielfunktion: Animation abspielen (hkbCharacter, L\"W_…\")"
+    }
+  },
+
+  // Code-Patches für Dauer-Optionen (nur reine Byte-Ersetzungen, z. B. "db ..." aus CE-Skripten).
+  // Vor dem Patchen werden die Original-Bytes gemerkt und beim Ausschalten zurückgeschrieben.
+  // Format (z. B. aus tools/PatchFinder exportiert):
+  //   "Name": { "base": "<Pattern mit resolve Direct>", "originalBytes": "74 0F", "patchBytes": "EB 0F" }
+  // Ein Name darf nur hier ODER unter "paramPatches" stehen.
+  "patches": {
+    "SpiritAshAnywhereRange": {
+      // jna (76 xx) → 2× nop: jedes geladene Monument gilt als "in Reichweite", egal wie weit weg.
+      "base": "SpiritAshRangeCheck",
+      "originalBytes": "76 ??",
+      "patchBytes": "90 90",
+      "description": "Geisterasche: Abstand zum Monument ignorieren"
+    }
+  },
+
+  // Param-Patches: ändern Spielparameter im Speicher (kein Code). Originalwerte werden gemerkt
+  // und beim Ausschalten/Stoppen zurückgeschrieben. "rows": [] = alle Zeilen der Tabelle.
+  // Typen: byte, int16, uint16, int32, uint32, float. Offsets wie in der TGA-Tabelle (Param-Viewer).
+  "paramPatches": {
+    "SpiritAshAnywhere": {
+      "base": "CSRegulationManager",
+      "param": "BuddyStoneParam",
+      "rows": [],
+      "fields": [
+        // Reichweite um das Wiedergeburtsmonument (Standard 35–150, bzw. 999 bei Regionen)
+        { "name": "activateRange", "offset": "0x1C", "type": "int16", "value": "9999" },
+        // Feste Beschwörungsregion (z. B. Bossarena); 0 = es gilt nur die Reichweite
+        { "name": "overwriteActivateRegionEntityId", "offset": "0x20", "type": "int32", "value": "0" }
+      ],
+      "description": "Geisterasche ohne Radius: alle Monumente mit Reichweite 9999 und ohne feste Region"
+    },
+    "NoMimic": {
+      // EquipParamGoods 207000–207010 = Mimic-Träne +0 bis +10 (im Spiel geprüft: alle 11 Zeilen vorhanden).
+      // Feld enable_live (Byte 0x48, Bit 0, TGA "EquipParamGoods:enable_live"): 0 = im eigenen Spiel nicht benutzbar.
+      "base": "CSRegulationManager",
+      "param": "EquipParamGoods",
+      "rows": [ 207000, 207001, 207002, 207003, 207004, 207005, 207006, 207007, 207008, 207009, 207010 ],
+      "fields": [
+        { "name": "enable_live", "offset": "0x48", "type": "bit", "bit": 0, "value": "0" }
+      ],
+      "description": "Mimic-Träne nicht benutzbar"
+    },
+    "FirstPerson": {
+      // LockCamParam alle Zeilen (TGA "Custom Camera Distance" patcht dasselbe Feld): camDistTarget +0x00.
+      // Standard 3,8–10 m; nahe 0 sitzt die Kamera am Drehpunkt (chrOrgOffset_Y ≈ 1,45–1,95 m = Kopfhöhe).
+      "base": "CSRegulationManager",
+      "param": "LockCamParam",
+      "rows": [],
+      "fields": [
+        { "name": "camDistTarget", "offset": "0x00", "type": "float", "value": "0.05" }
+      ],
+      "description": "Ego-Perspektive (Kamera im Kopf)"
+    },
+    "FishEye": {
+      // LockCamParam camFovY +0x14 (Standard 43–54,5).
+      "base": "CSRegulationManager",
+      "param": "LockCamParam",
+      "rows": [],
+      "fields": [
+        { "name": "camFovY", "offset": "0x14", "type": "float", "value": "110" }
+      ],
+      "description": "Sehr großes Sichtfeld"
+    },
+    "FarCamera": {
+      "base": "CSRegulationManager",
+      "param": "LockCamParam",
+      "rows": [],
+      "fields": [
+        { "name": "camDistTarget", "offset": "0x00", "type": "float", "value": "14" }
+      ],
+      "description": "Kamera weit hinten"
+    }
+  },
+
+  // Pointer-Ketten. "address" = Adressausdruck direkt aus der Cheat-Engine-Tabelle kopieren,
+  // z. B. "[[[WorldChrMan]+10EF8]+0]+138" (Zahlen hexadezimal wie in CE).
+  // Das erste Symbol muss ein Pattern von oben sein (WorldChrMan/GameDataMan), kein "eldenring.exe+…".
+  // Alternative Schreibweise: "base": "WorldChrMan", "offsets": [ "0x10EF8", "0x0", "0x138" ].
+  // "type" bestimmt die Anzeige im Reiter "Pointer-Debug": int32, uint32, float, pointer, …
+  "pointers": {
+    "PlayerIns": {
+      "address": "[[[WorldChrMan]+10EF8]+0]+0",
+      "type": "pointer",
+      "description": "Anfang der Spieler-Instanz (Wert = vtable); nur bei geladenem Spieler auflösbar"
+    },
+    "PlayerHp": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+138",
+      "type": "int32",
+      "description": "Aktuelle HP"
+    },
+    "PlayerStamina": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+154",
+      "type": "int32",
+      "description": "Aktuelle Ausdauer"
+    },
+    "PlayerMaxStamina": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+158",
+      "type": "int32",
+      "description": "Maximale Ausdauer"
+    },
+    "PlayerPosY": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+68]+74",
+      "type": "float",
+      "description": "Höhe (Y) des Spielers in der Physik-/Positionskomponente"
+    },
+    "PlayerRunes": {
+      "address": "[[GameDataMan]+8]+6C",
+      "type": "uint32",
+      "description": "Gehaltene Runen"
+    },
+
+    // ---- Zusätzliche Werte für den Reiter "Testen" (aus ER_TGA_v1.19.3.CT) ----
+    "PlayerMaxHp": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+13C",
+      "type": "int32",
+      "description": "Maximale HP"
+    },
+    "PlayerFp": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+148",
+      "type": "int32",
+      "description": "Aktuelle FP"
+    },
+    "PlayerMaxFp": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+150",
+      "type": "int32",
+      "description": "Maximale FP"
+    },
+    "PlayerPosX": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+68]+70",
+      "type": "float",
+      "description": "X-Position (Physikkomponente)"
+    },
+    "PlayerPosZ": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+68]+78",
+      "type": "float",
+      "description": "Z-Position (Physikkomponente)"
+    },
+    "PlayerSoulLevel": {
+      "address": "[[GameDataMan]+8]+68",
+      "type": "int32",
+      "description": "Seelenstufe (Level) – wird nicht automatisch neu berechnet"
+    },
+    "PlayerVigor": {
+      "address": "[[GameDataMan]+8]+3C",
+      "type": "int32",
+      "description": "Attribut Lebenskraft (Vigor), max. 99"
+    },
+    "PlayerMind": {
+      "address": "[[GameDataMan]+8]+40",
+      "type": "int32",
+      "description": "Attribut Geist (Mind), max. 99"
+    },
+    "PlayerEndurance": {
+      "address": "[[GameDataMan]+8]+44",
+      "type": "int32",
+      "description": "Attribut Ausdauer (Endurance), max. 99"
+    },
+    "PlayerStrength": {
+      "address": "[[GameDataMan]+8]+48",
+      "type": "int32",
+      "description": "Attribut Stärke (Strength), max. 99"
+    },
+    "PlayerDexterity": {
+      "address": "[[GameDataMan]+8]+4C",
+      "type": "int32",
+      "description": "Attribut Geschick (Dexterity), max. 99"
+    },
+    "PlayerIntelligence": {
+      "address": "[[GameDataMan]+8]+50",
+      "type": "int32",
+      "description": "Attribut Intelligenz (Intelligence), max. 99"
+    },
+    "PlayerFaith": {
+      "address": "[[GameDataMan]+8]+54",
+      "type": "int32",
+      "description": "Attribut Glaube (Faith), max. 99"
+    },
+    "PlayerArcane": {
+      "address": "[[GameDataMan]+8]+58",
+      "type": "int32",
+      "description": "Attribut Arkanität (Arcane), max. 99"
+    },
+
+    // ---- Flags und Werte für Effekte (aus ER_TGA_v1.19.3.CT, "Character Flags" / "Animation Speed" / "Disable Controls") ----
+    "PlayerChrFlags": {
+      "address": "[[[WorldChrMan]+10EF8]+0]+538",
+      "type": "byte",
+      "description": "Flags: Bit 3 No Hit, Bit 4 No Attack, Bit 5 No Move"
+    },
+    "PlayerChrFlags2": {
+      "address": "[[[WorldChrMan]+10EF8]+0]+539",
+      "type": "byte",
+      "description": "Flags: Bit 0 No Update (Figur eingefroren)"
+    },
+    "PlayerDataFlags": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+0]+19B",
+      "type": "byte",
+      "description": "Flags: Bit 0 NoDead, Bit 1 NoDamage, Bit 2 kein FP-Verbrauch, Bit 3 kein Ausdauerverbrauch"
+    },
+    "PlayerAnimSpeed": {
+      "address": "[[[[[WorldChrMan]+10EF8]+0]+190]+28]+17C8",
+      "type": "float",
+      "description": "Animationsgeschwindigkeit (1 = normal)"
+    },
+    "PlayerChrFlags3": {
+      "address": "[[[WorldChrMan]+10EF8]+0]+53A",
+      "type": "byte",
+      "description": "Flags: Bit 0 NoGoodsConsume (Gegenstände werden nicht verbraucht)"
+    },
+    "ControlsDisabled": {
+      "address": "[GameMan]+BC4",
+      "type": "byte",
+      "description": "Steuerung deaktiviert (1 = aus)"
+    },
+
+    // Globale Debug-Flags (je 1 Byte, 0 = aus, 1 = an) – Block aus der Hexinton-Tabelle v8.0.4 (CHR_DBG_FLAGS).
+    "DbgPlayerExterminate": {
+      "address": "ChrDbgFlags+2",
+      "type": "byte",
+      "description": "Spieler tötet mit einem Treffer (Player Exterminate)"
+    },
+    "DbgPlayerHide": {
+      "address": "ChrDbgFlags+8",
+      "type": "byte",
+      "description": "Gegner sehen den Spieler nicht (Player Hide)"
+    },
+    "DbgPlayerSilence": {
+      "address": "ChrDbgFlags+9",
+      "type": "byte",
+      "description": "Gegner hören den Spieler nicht (Player Silence)"
+    },
+    "DbgAllNoDead": {
+      "address": "ChrDbgFlags+A",
+      "type": "byte",
+      "description": "Niemand kann sterben (All No Dead)"
+    },
+    "DbgAllNoAttack": {
+      "address": "ChrDbgFlags+D",
+      "type": "byte",
+      "description": "Niemand greift an (All No Attack)"
+    },
+    "DbgAllNoMove": {
+      "address": "ChrDbgFlags+E",
+      "type": "byte",
+      "description": "Niemand bewegt sich (All No Move)"
+    },
+    "DbgAllNoUpdateAi": {
+      "address": "ChrDbgFlags+F",
+      "type": "byte",
+      "description": "KI aller Charaktere angehalten (All No Update AI)"
+    }
+  }
+}

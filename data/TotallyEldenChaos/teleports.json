@@ -1,0 +1,41 @@
+// Totally Elden Chaos – Ziele der Teleport-Effekte
+// -----------------------------------------------------------------------------
+// Warps gehen immer zu einem Ort der Gnade (wie "Warp" in der Cheat-Engine-Tabelle von The Grand Archives).
+// Feste Koordinaten funktionieren in Elden Ring nur innerhalb des gerade geladenen Kartenabschnitts –
+// ein Warp lädt dagegen sauber über einen Ladebildschirm.
+//
+// graceId: Bonfire-ID des Ortes. Alle IDs mit Namen stehen in der TGA-Tabelle unter
+//          "Warp → Location" (Dropdown) bzw. im Code: src/Game/Catalogs.cpp.
+// Ein Ort, der nach einem Boss benannt ist, liegt direkt an dessen Arena.
+// name = deutscher Anzeigename, nameEn = englischer (optional; fehlt er, wird "name" verwendet).
+// Änderungen gelten nach einem Neustart des Spiels. Kommentare und abschließende Kommas sind erlaubt.
+{
+  // true = auch Orte aus Shadow of the Erdtree (nur mit DLC!)
+  "includeDlc": false,
+
+  // Orte, die "Zufälliger Teleport" nie wählt (Bonfire-IDs). 11102950 = Tafelrundfeste.
+  "randomExclude": [ 11102950 ],
+
+  // Ziele für "Boss-Teleport"
+  "bossTargets": [
+    { "name": "Margit, das grausame Omen", "nameEn": "Margit, the Fell Omen", "graceId": 10002951 }, // [Stormhill] Margit, the Fell Omen
+    { "name": "Godrick der Verpflanzte", "nameEn": "Godrick the Grafted", "graceId": 10002950 }, // [Stormveil Castle] Godrick the Grafted
+    { "name": "Rennala (Große Bibliothek)", "nameEn": "Rennala (Grand Library)", "graceId": 14002950 }, // [Academy of Raya Lucaria] Raya Lucaria Grand Library
+    { "name": "Sternengeißel Radahn", "nameEn": "Starscourge Radahn", "graceId": 1052382950 }, // [Caelid] Starscourge Radahn
+    { "name": "Drachenblut-Soldat von Nokstella", "nameEn": "Dragonkin Soldier of Nokstella", "graceId": 12012950 }, // [Ainsel River] Dragonkin Soldier of Nokstella
+    { "name": "Spiegelbild-Träne (Nokron)", "nameEn": "Mimic Tear (Nokron)", "graceId": 12022951 }, // [Nokron, Eternal City] Mimic Tear
+    { "name": "Astel, Sohn der Leere", "nameEn": "Astel, Naturalborn of the Void", "graceId": 12042950 }, // [Ainsel River] Astel, Naturalborn of the Void
+    { "name": "Rykard, Fürst der Blasphemie", "nameEn": "Rykard, Lord of Blasphemy", "graceId": 16002950 }, // [Volcano Manor] Rykard, Lord of Blasphemy
+    { "name": "Morgott (Elden-Thron)", "nameEn": "Morgott (Elden Throne)", "graceId": 11002950 }, // [Leyndell, Royal Capital] Elden Throne
+    { "name": "Feuerriese", "nameEn": "Fire Giant", "graceId": 1053522950 }, // [Flame Peak] Fire Giant
+    { "name": "Mohg (Kokon der Empyreischen)", "nameEn": "Mohg (Cocoon of the Empyrean)", "graceId": 12052950 }, // [Mohgwyn Palace] Cocoon of the Empyrean
+    { "name": "Malenia, Göttin der Fäulnis", "nameEn": "Malenia, Goddess of Rot", "graceId": 15002950 }, // [Elphael, Brace of the Haligtree] Malenia, Goddess of Rot
+    { "name": "Maliketh, die Schwarze Klinge", "nameEn": "Maliketh, the Black Blade", "graceId": 13002950 }, // [Crumbling Farum Azula] Maliketh, the Black Blade
+    { "name": "Drachenfürst Placidusax", "nameEn": "Dragonlord Placidusax", "graceId": 13002951 }, // [Crumbling Farum Azula] Dragonlord Placidusax
+    { "name": "Godfrey / Elden-Bestie (Elden-Thron, Asche)", "nameEn": "Godfrey / Elden Beast (Elden Throne, ashen)", "graceId": 11052950 }, // [Leyndell, Ashen Capital] Elden Throne
+    { "name": "Messmer (Dunkle Kammer)", "nameEn": "Messmer (Dark Chamber)", "graceId": 21012950, "dlc": true }, // [Realm of Shadow] Messmer's Dark Chamber
+    { "name": "Midra (Bibliothek)", "nameEn": "Midra (Library)", "graceId": 28002952, "dlc": true }, // [Realm of Shadow] Midra's Library
+    { "name": "Göttliches Biest (Theater)", "nameEn": "Divine Beast (Theatre)", "graceId": 20002950, "dlc": true }, // [Realm of Shadow] Theatre of the Divine Beast
+    { "name": "Metyr (Kathedrale von Manus Metyr)", "nameEn": "Metyr (Cathedral of Manus Metyr)", "graceId": 2051452950, "dlc": true }, // [Realm of Shadow] Cathedral of Manus Metyr
+  ]
+}

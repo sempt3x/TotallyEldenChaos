@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "totally-elden-chaos",
+  "version-semver": "0.2.1",
+  "description": "GTA-V-style chaos mod for Elden Ring (native DLL, loaded by ModEngine2 or me3)",
+  "license": "GPL-3.0-or-later",
+  "supports": "windows & x64",
+  "dependencies": [
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": [
+        "wchar"
+      ]
+    },
+    {
+      "name": "imgui",
+      "features": [
+        "dx12-binding"
+      ]
+    },
+    "minhook",
+    "nlohmann-json"
+  ]
+}
