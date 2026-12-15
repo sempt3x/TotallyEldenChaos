@@ -66,6 +66,7 @@ namespace Chaos
 		void StopAll();
 		void Reset();
 		void ApplyToggles();
+		void CheckSpiritAsh();  // spirit ashes anywhere is on: says what else keeps them greyed out
 		void SetToggle(bool& a_state, bool a_on, std::initializer_list<std::string_view> a_patches, std::string_view a_name,
 			std::string_view a_nameEn, bool a_announce);
 		void Publish(bool a_visible, bool a_timerPaused);
@@ -89,7 +90,6 @@ namespace Chaos
 		float                                                               _timer{ 0.0f };
 		bool                                                                _enabled{ true };
 		bool                                                                _lastInWorld{ false };
-		bool                                                                _pauseHintShown{ false };
 		bool                                                                _togglesApplied{ false };
 		bool                                                                _spiritAshOn{ false };
 		bool                                                                _noMimicOn{ false };

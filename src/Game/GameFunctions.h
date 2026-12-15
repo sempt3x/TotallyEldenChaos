@@ -36,6 +36,7 @@ namespace Chaos::Game
 	[[nodiscard]] bool                       CanReadInventory();
 	[[nodiscard]] std::vector<InventoryItem> Inventory();
 	bool                                     SetItemQuantity(const InventoryItem& a_item, std::int32_t a_quantity);
+	[[nodiscard]] std::optional<bool>        HasKeyItem(std::uint32_t a_id);  // key items have their own list; nullopt = not readable
 
 	[[nodiscard]] bool CanGiveItems();
 	bool               GiveItems(std::span<const ItemGrant> a_items);

@@ -10,6 +10,7 @@ namespace Chaos::Game
 	namespace
 	{
 		constexpr int kInventoryCapacity = 2688;
+		constexpr int kKeyItemCapacity = 384;
 		constexpr int kEntrySize = 0x18;
 
 		using WarpFn = void(__fastcall*)(std::uintptr_t a_imitation, std::uintptr_t a_proxy, std::uint64_t a_grace, std::uint64_t a_unused);
@@ -179,6 +180,29 @@ namespace Chaos::Game
 		const auto entry = inventory->list + static_cast<std::uintptr_t>(a_item.index) * kEntrySize;
 		const auto id = Mem::Read<std::uint32_t>(entry + 4);
 		return id && *id == a_item.id && Mem::Write<std::int32_t>(entry + 8, a_quantity);
+	}
+
+	std::optional<bool> HasKeyItem(std::uint32_t a_id)
+	{
+		const auto global = Offsets::Pattern("GameDataMan");
+		// same object as the inventory: +20 key item array, +28 entry count
+		const auto inventory = global ? Chain(*global, { 0x0, 0x8, 0x5D0 }) : std::nullopt;
+		const auto list = inventory ? Mem::ReadPointer(*inventory + 0x20) : std::nullopt;
+		const auto count = inventory ? Mem::Read<std::int32_t>(*inventory + 0x28) : std::nullopt;
+		if (!list || !count || *count < 0 || *count > kKeyItemCapacity) {
+			return std::nullopt;
+		}
+		for (int i = 0, found = 0; i < kKeyItemCapacity && found < *count; ++i) {
+			const auto id = Mem::Read<std::uint32_t>(*list + static_cast<std::uintptr_t>(i) * kEntrySize + 4);
+			if (!id) {
+				return std::nullopt;
+			}
+			if (*id == a_id) {
+				return true;
+			}
+			found += *id != 0 && *id != 0xFFFFFFFF;
+		}
+		return false;
 	}
 
 	bool CanGiveItems() { return Offsets::HasPattern("ItemGiveFunc") && Offsets::HasPattern("MapItemMan"); }

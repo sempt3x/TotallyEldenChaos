@@ -194,13 +194,6 @@ namespace Chaos
 		}
 
 		if (inWorld) {
-			if (!_pauseHintShown) {
-				_pauseHintShown = true;
-				if (_enabled && config.hotkeyToggle.IsBound()) {
-					Toast(std::string(Tr("Das Chaos beginnt", "Chaos begins")),
-						TrFormat("[{}] pausiert es jederzeit", "[{}] pauses it at any time", config.hotkeyToggle.DisplayName(IsEnglish())));
-				}
-			}
 			ApplyToggles();
 			if (reset) {
 				Reset();
@@ -268,6 +261,7 @@ namespace Chaos
 		if (pressed(config.hotkeySpiritAsh, kSpiritAsh)) {
 			_wantSpiritAsh = !_wantSpiritAsh;
 			SetToggle(_spiritAshOn, _wantSpiritAsh, { "SpiritAshAnywhere", "SpiritAshAnywhereRange" }, "Geisterasche überall", "Spirit Ashes Anywhere", true);
+			CheckSpiritAsh();
 		}
 		if (pressed(config.hotkeyNoMimic, kNoMimic)) {
 			_wantNoMimic = !_wantNoMimic;
@@ -287,9 +281,38 @@ namespace Chaos
 		_togglesApplied = true;
 		if (_wantSpiritAsh) {
 			SetToggle(_spiritAshOn, true, { "SpiritAshAnywhere", "SpiritAshAnywhereRange" }, "Geisterasche überall", "Spirit Ashes Anywhere", false);
+			CheckSpiritAsh();
 		}
 		if (_wantNoMimic) {
 			SetToggle(_noMimicOn, true, { "NoMimic" }, "Keine Mimic-Träne", "No Mimic Tear", false);
+		}
+	}
+
+	void Controller::CheckSpiritAsh()
+	{
+		if (!_spiritAshOn) {
+			return;
+		}
+		// The game has two more conditions besides the Rebirth Monument: the Spirit Calling Bell and the cost.
+		constexpr std::uint32_t kBell = 0x4000'1FDE;
+		constexpr std::int32_t  kMimicTear = 207000;
+		constexpr std::uint32_t kConsumeHp = 0x82;  // EquipParamGoods consumeHP
+
+		const auto bell = Game::HasKeyItem(kBell);
+		const auto hp = Offsets::Get<std::int32_t>("PlayerHp");
+		const auto maxHp = Offsets::Get<std::int32_t>("PlayerMaxHp");
+		const auto cost = Patches::ReadParamInt16("EquipParamGoods", kMimicTear, kConsumeHp);
+		logger::info("Spirit ashes: Spirit Calling Bell {}, HP {}/{}, Mimic Tear costs {} HP, 'no Mimic Tear' {}",
+			!bell ? "unknown" : *bell ? "owned" : "MISSING", hp.value_or(-1), maxHp.value_or(-1), cost.value_or(-1),
+			Patches::IsApplied("NoMimic") ? "ON" : "off");
+
+		const std::string title(Tr("Geisterasche überall", "Spirit Ashes Anywhere"));
+		if (bell && !*bell) {
+			Toast(title, std::string(Tr("Aktiviert, aber dir fehlt die Geisterglocke (Spirit Calling Bell)", "Enabled, but you don't have the Spirit Calling Bell")), true);
+		} else if (Patches::IsApplied("NoMimic")) {
+			Toast(title, std::string(Tr("Aktiviert, aber „Keine Mimic-Träne“ sperrt die Mimic-Träne", "Enabled, but \"No Mimic Tear\" blocks the Mimic Tear")), true);
+		} else if (hp && cost && *cost > 0 && *hp <= *cost) {
+			Toast(title, TrFormat("Aktiviert. Die Mimic-Träne kostet {} HP, du hast {}", "Enabled. The Mimic Tear costs {} HP, you have {}", *cost, *hp), true);
 		}
 	}
 

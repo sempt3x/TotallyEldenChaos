@@ -14,5 +14,8 @@ namespace Chaos::Patches
 	void Revert(std::string_view a_name);
 	[[nodiscard]] bool IsApplied(std::string_view a_name);
 
+	// current value of a 16-bit field in a param table (e.g. what an item costs)
+	[[nodiscard]] std::optional<int> ReadParamInt16(std::string_view a_param, std::int32_t a_row, std::uint32_t a_offset);
+
 	void RevertAll();
 }

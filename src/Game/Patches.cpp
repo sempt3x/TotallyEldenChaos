@@ -280,6 +280,29 @@ namespace Chaos::Patches
 		return g_applied.contains(a_name);
 	}
 
+	std::optional<int> ReadParamInt16(std::string_view a_param, std::int32_t a_row, std::uint32_t a_offset)
+	{
+		std::string error;
+		const auto  data = FindParamData("CSRegulationManager", a_param, error);
+		const auto  rowCount = data ? Mem::Read<std::uint16_t>(*data + 0x0A) : std::nullopt;
+		if (!rowCount) {
+			return std::nullopt;
+		}
+		for (std::uint32_t r = 0; r < *rowCount; ++r) {
+			const auto info = *data + 0x40 + 0x18ull * r;
+			if (const auto id = Mem::Read<std::int32_t>(info); !id || *id != a_row) {
+				continue;
+			}
+			const auto offset = Mem::Read<std::int64_t>(info + 8);
+			if (!offset || *offset <= 0 || *offset > 0x40000000) {
+				return std::nullopt;
+			}
+			const auto value = Mem::Read<std::int16_t>(*data + static_cast<std::uintptr_t>(*offset) + a_offset);
+			return value ? std::optional<int>(*value) : std::nullopt;
+		}
+		return std::nullopt;
+	}
+
 	void RevertAll()
 	{
 		std::scoped_lock guard(g_lock);

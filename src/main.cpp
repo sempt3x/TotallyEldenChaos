@@ -120,8 +120,6 @@ namespace
 			} else if (!versionTested) {
 				Controller::Get().Toast("Totally Elden Chaos",
 					TrFormat("Spielversion {} wurde nicht getestet", "Game version {} was not tested", gameVersion), true);
-			} else {
-				Controller::Get().Toast("Totally Elden Chaos", std::string(Tr("Bereit – möge das Chaos mit dir sein", "Ready – may chaos guide thee")));
 			}
 		}
 

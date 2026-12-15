@@ -2,9 +2,11 @@
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
-![Preview of the in-game display: timer bar on top, vote on the left, active effects on the right](docs/images/hud-preview.png)
+![Fish Eye and Wavy Time running (top right) while chat votes on the next effect](docs/images/fish-eye.jpg)
 
-*Preview of the in-game display, rendered outside the game · Vorschau der Anzeige, außerhalb des Spiels erzeugt*
+| ![Slow Motion and Infinite Items running at the same time](docs/images/slow-motion.jpg) | ![Vote panel with three effects](docs/images/vote.jpg) |
+|---|---|
+| Slow Motion in mid-jump, together with Infinite Items · *Zeitlupe mitten im Sprung, dazu Unendliche Gegenstände* | Chat votes on the next effect · *Der Chat stimmt über den nächsten Effekt ab* |
 
 ---
 
@@ -40,7 +42,7 @@ In-game texts, chat messages and the config tool are available in **English and 
    ```
 4. Start the game with `launchmod_eldenring.bat`.
 
-Once your character is loaded, the game shows "Chaos begins". If nothing happens, check the path in step 3 first. If
+Once your character is loaded, the timer bar runs along the top of the screen. If nothing happens, check the path in step 3 first. If
 there is a `TotallyEldenChaos.log` in the mod folder, the DLL was loaded and the log says what is wrong.
 
 **Updating:** close the game and the config tool, then copy the new files over the old ones, **except
@@ -56,7 +58,7 @@ there is a `TotallyEldenChaos.log` in the mod folder, the DLL was loaded and the
 | **Ctrl+End** | Reset: end all effects, clear the cooldowns and warp to the first Site of Grace (the warp can be turned off) |
 | **Insert** | Twitch: sign in again / switch account (only with chat messages) |
 | **Ctrl+F8** | Toggle: spirit ashes can be summoned anywhere |
-| **Ctrl+F9** | Toggle: chests are never mimics |
+| **Ctrl+F9** | Toggle: block the Mimic Tear (greyed out, as a challenge) |
 
 All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g. `sToggle = F7`.
 
@@ -68,7 +70,7 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 |---|---|
 | General | Language, time between effects, effect durations, chaos active right away, save backup |
 | Effects | Turn every effect on or off, its weight, duration and cooldown |
-| Toggles | Permanent changes: spirit ashes anywhere, no mimics |
+| Toggles | Permanent changes: spirit ashes anywhere, block the Mimic Tear |
 | Keys | Click a key and press the new one |
 | Twitch | Channel, voting mode, chat messages, **"Sign in with Twitch"**, own Client ID |
 | Display | Size, timer bar, effect list, banner, vote panel, font, colour |
@@ -146,6 +148,11 @@ are used too (only if you own the DLC).
 
 ### Problems
 
+**Spirit ashes are greyed out:** *Spirit ashes anywhere* is off by default. Turn it on with **Ctrl+F8** or in the config
+tool. It only removes the distance to the Rebirth Monument. You still need the **Spirit Calling Bell** and enough FP or HP:
+the Mimic Tear costs **660 HP**, not FP. If the bell or the HP for the Mimic Tear are missing, the mod tells you when you
+turn it on.
+
 `TotallyEldenChaos.log` in the mod folder lists the game version, the patterns found, the Twitch connection and every
 effect. If the game crashes, the mod writes a crash report at the end of it. The log is overwritten at the next start, so
 save it first and attach it when you open an [issue](https://github.com/sempt3x/TotallyEldenChaos/issues).
@@ -190,6 +197,7 @@ docs/images/            Images for this README
   [EB Garamond](https://github.com/octaviopardo/EBGaramond12) (SIL Open Font License 1.1).
 - **Config tool:** built on [.NET](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) (MIT).
 - **Required, not included:** [ModEngine 2](https://github.com/soulsmods/ModEngine2).
+- **Screenshots:** taken in game with this mod (German texts).
 
 Elden Ring is a trademark of FromSoftware, Inc. / Bandai Namco Entertainment Inc., Twitch is a trademark of Twitch
 Interactive, Inc. This is an unofficial fan mod. It is not affiliated with or endorsed by them and contains none of the
@@ -235,7 +243,7 @@ Texte im Spiel, Chatnachrichten und Konfig-Tool gibt es auf **Deutsch und Englis
    ```
 4. Das Spiel mit `launchmod_eldenring.bat` starten.
 
-Sobald dein Charakter geladen ist, erscheint „Das Chaos beginnt“. Passiert nichts, prüfe zuerst den Pfad aus Schritt 3.
+Sobald dein Charakter geladen ist, läuft oben die Timer-Leiste. Passiert nichts, prüfe zuerst den Pfad aus Schritt 3.
 Liegt im Mod-Ordner eine `TotallyEldenChaos.log`, wurde die DLL geladen, und im Log steht, was nicht stimmt.
 
 **Update:** Spiel und Konfig-Tool schließen und die neuen Dateien über die alten kopieren, **außer
@@ -251,7 +259,7 @@ Liegt im Mod-Ordner eine `TotallyEldenChaos.log`, wurde die DLL geladen, und im 
 | **Strg+Ende** | Zurücksetzen: alle Effekte beenden, Abklingzeiten löschen und zur ersten Gnade teleportieren (Teleport abschaltbar) |
 | **Einfg** | Twitch: neu anmelden / Konto wechseln (nur mit Chatnachrichten) |
 | **Strg+F8** | Schalter: Geisterasche überall beschwörbar |
-| **Strg+F9** | Schalter: Truhen sind nie Mimiken |
+| **Strg+F9** | Schalter: Mimic-Träne sperren (ausgegraut, als Herausforderung) |
 
 Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern, z. B. `sToggle = F7`.
 
@@ -263,7 +271,7 @@ Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern
 |---|---|
 | Allgemein | Sprache, Zeit zwischen Effekten, Effektdauern, Chaos sofort aktiv, Sicherung des Spielstands |
 | Effekte | Jeden Effekt an- oder ausschalten, dazu Gewichtung, Dauer und Abklingzeit |
-| Schalter | Dauerhafte Änderungen: Geisterasche überall, keine Mimiken |
+| Schalter | Dauerhafte Änderungen: Geisterasche überall, Mimic-Träne sperren |
 | Tasten | Taste anklicken und die neue drücken |
 | Twitch | Kanal, Abstimmungsart, Chatnachrichten, **„Mit Twitch anmelden“**, eigene Client-ID |
 | Anzeige | Größe, Timer-Leiste, Effektliste, Banner, Abstimmungsfeld, Schrift, Farbe |
@@ -343,6 +351,11 @@ Erdtree vor (nur wenn du den DLC besitzt).
 
 ### Probleme
 
+**Geisterasche ist ausgegraut:** *Geisterasche überall* ist ab Werk aus. Einschalten kannst du es mit **Strg+F8** oder im
+Konfig-Tool. Es hebt nur den Abstand zum Wiedergeburtsmonument auf. Nötig bleiben die **Geisterglocke (Spirit Calling
+Bell)** und genug FP oder HP: Die Mimic-Träne kostet **660 HP**, keine FP. Fehlen die Glocke oder die HP für die
+Mimic-Träne, sagt dir die Mod das beim Einschalten.
+
 In `TotallyEldenChaos.log` im Mod-Ordner stehen die Spielversion, die gefundenen Muster, die Twitch-Verbindung und jeder
 Effekt. Stürzt das Spiel ab, schreibt die Mod einen Absturzbericht ans Ende. Das Log wird beim nächsten Start
 überschrieben. Sichere es also vorher und hänge es an, wenn du ein
@@ -369,6 +382,7 @@ Den Aufbau des Projekts zeigt die Übersicht unter [Project structure](#project-
   **The Grand Archives** und **Hexinton**. Die Tabellen selbst sind nicht enthalten.
 - **Bibliotheken, Schriften und Konfig-Tool:** siehe [Credits](#credits) und
   [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+- **Screenshots:** im Spiel mit dieser Mod aufgenommen.
 
 Elden Ring ist eine Marke von FromSoftware, Inc. / Bandai Namco Entertainment Inc., Twitch eine Marke von Twitch
 Interactive, Inc. Dies ist eine inoffizielle Fan-Mod. Sie steht in keiner Verbindung zu den genannten Firmen und enthält
