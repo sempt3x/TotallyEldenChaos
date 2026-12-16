@@ -105,7 +105,7 @@ namespace ChaosConfig.Model
 			private set => Set(value);
 		}
 
-		internal void UpdateShare(int a_total) =>
+		internal void UpdateShare(long a_total) =>
 			Share = Weight > 0 && a_total > 0 ? (100.0 * Weight / a_total).ToString("0.0", Loc.Culture) + " %" : "–";
 
 		/// <summary>The length of long / short effects changed: follow it, unless this effect has its own duration.</summary>
@@ -346,7 +346,7 @@ namespace ChaosConfig.Model
 			if (EffectGroups == null) {
 				return;
 			}
-			var total = AllEffects.Sum(e => e.Weight);
+			var total = AllEffects.Sum(e => (long)e.Weight);
 			foreach (var effect in AllEffects) {
 				effect.UpdateShare(total);
 			}

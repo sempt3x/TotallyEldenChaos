@@ -4,6 +4,7 @@ namespace Chaos::Rng
 {
 	// One random engine for the whole mod (thread-safe).
 	[[nodiscard]] int    Int(int a_min, int a_max);  // inclusive
+	[[nodiscard]] std::int64_t Int64(std::int64_t a_min, std::int64_t a_max);
 	[[nodiscard]] double Real(double a_min, double a_max);
 	[[nodiscard]] bool   Chance(double a_probability);
 

@@ -428,11 +428,11 @@ namespace Chaos
 		}
 
 		while (!candidates.empty()) {
-			int total = 0;
+			std::int64_t total = 0;
 			for (const auto effect : candidates) {
 				total += effect->weight;
 			}
-			int  roll = Rng::Int(1, total);
+			auto roll = Rng::Int64(1, total);
 			auto it = candidates.begin();
 			for (; it != candidates.end(); ++it) {
 				roll -= (*it)->weight;

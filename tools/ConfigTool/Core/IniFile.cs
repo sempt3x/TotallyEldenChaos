@@ -80,10 +80,7 @@ namespace ChaosConfig.Core
 		public IList<KeyValuePair<string, string>> Entries(string a_section)
 		{
 			var result = new List<KeyValuePair<string, string>>();
-			if (!FindSection(a_section, out var start, out var end)) {
-				return result;
-			}
-			for (var i = start; i < end; ++i) {
+			foreach (var i in SectionLines(a_section)) {
 				if (TrySplit(_lines[i], out var key, out _)) {
 					result.RemoveAll(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
 					result.Add(new KeyValuePair<string, string>(key, ValueOf(_lines[i])));
@@ -131,12 +128,22 @@ namespace ChaosConfig.Core
 
 		// -----------------------------------------------------------------
 
+		// The DLL processes every occurrence of a section in file order.
+		IEnumerable<int> SectionLines(string a_section)
+		{
+			var inside = false;
+			for (var i = 0; i < _lines.Count; ++i) {
+				if (TryHeader(_lines[i], out var name)) {
+					inside = string.Equals(name, a_section, StringComparison.OrdinalIgnoreCase);
+				} else if (inside) {
+					yield return i;
+				}
+			}
+		}
+
 		IEnumerable<int> KeyLines(string a_section, string a_key)
 		{
-			if (!FindSection(a_section, out var start, out var end)) {
-				yield break;
-			}
-			for (var i = start; i < end; ++i) {
+			foreach (var i in SectionLines(a_section)) {
 				if (TrySplit(_lines[i], out var key, out _) && string.Equals(key, a_key, StringComparison.OrdinalIgnoreCase)) {
 					yield return i;
 				}

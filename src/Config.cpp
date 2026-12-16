@@ -31,7 +31,11 @@ namespace Chaos
 			try {
 				std::string value = a_value;
 				std::ranges::replace(value, ',', '.');  // "1,5" written by hand on a German system
-				return std::stof(value);
+				const float parsed = std::stof(value);
+				if (std::isfinite(parsed)) {
+					return parsed;
+				}
+				return std::nullopt;
 			} catch (...) {
 				return std::nullopt;
 			}
@@ -40,7 +44,9 @@ namespace Chaos
 		std::optional<int> ParseInt(const std::string& a_value)
 		{
 			try {
-				return std::stoi(a_value, nullptr, 0);  // accepts 120 and 0x78
+				// Match the config tool: 08 is decimal, only an explicit 0x prefix selects hex.
+				const bool hex = a_value.starts_with("0x") || a_value.starts_with("0X");
+				return std::stoi(a_value, nullptr, hex ? 16 : 10);
 			} catch (...) {
 				return std::nullopt;
 			}

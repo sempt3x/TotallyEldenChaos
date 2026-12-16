@@ -135,7 +135,9 @@ get in each other's way (e.g. *Slow Motion* and *Turbo*) never run together.
 ### Your save
 
 - At every start the mod copies your save to `%APPDATA%\EldenRing\<ID>\TotallyEldenChaos-Backups` and keeps the 10 newest
-  copies. You can turn that off under *General* (`bBackupSave = false`).
+  copies by default. Change the limit with `iBackupsToKeep` or turn backups off under *General* (`bBackupSave = false`).
+- Only a complete copy triggers cleanup. To keep a snapshot permanently, rename its folder to something like
+  `Before DLC`. Cleanup considers only folders named `YYYY-MM-DD_HH-MM-SS` containing only save files.
 - **Restoring:** close the game and copy the files from the backup folder you want back to `%APPDATA%\EldenRing\<ID>`.
   Steam Cloud may offer the newer save afterwards; keep the local one.
 - Lost runes, level changes and received items are saved by the game like everything else. Use a separate character if
@@ -170,6 +172,17 @@ You need Visual Studio 2026 with the C++ workload (including vcpkg) and the .NET
 .\build.ps1                                     # build\mod\TotallyEldenChaos and dist\TotallyEldenChaos-<version>.zip
 .\build.ps1 -DeployDir "C:\Path\to\ModEngine2" # also copies the mod into the ModEngine folder
 .\build.ps1 -Fresh                              # configure CMake from scratch
+```
+
+### Tests
+
+After configuring the release build, run these commands in a Developer PowerShell with CMake on PATH.
+The tests use temporary files and run without the game or a Twitch login.
+
+```powershell
+cmake --build build --config Release --target ChaosTests
+.\build\Release\ChaosTests.exe
+dotnet run --project tests/ConfigTool/IniTests.csproj -c Release
 ```
 
 ### Project structure
@@ -343,7 +356,11 @@ gegenseitig stören würden (z. B. *Zeitlupe* und *Turbo*), laufen nie zusammen.
 ### Dein Spielstand
 
 - Bei jedem Start kopiert die Mod deinen Spielstand nach `%APPDATA%\EldenRing\<ID>\TotallyEldenChaos-Backups` und behält
-  die 10 neuesten Kopien. Abschalten kannst du das unter *Allgemein* (`bBackupSave = false`).
+  standardmäßig die 10 neuesten Kopien. Mit `iBackupsToKeep` änderst du die Anzahl. Unter *Allgemein* kannst du die
+  Sicherung abschalten (`bBackupSave = false`).
+- Erst nach einer vollständigen Kopie räumt die Mod ältere Sicherungen auf. Um eine Kopie dauerhaft zu behalten,
+  benenne ihren Ordner z. B. in `Vor dem DLC` um. Die Mod berücksichtigt nur Ordner im Format
+  `JJJJ-MM-TT_HH-MM-SS`, die ausschließlich Spielstandsdateien enthalten.
 - **Wiederherstellen:** Spiel schließen und die Dateien aus dem gewünschten Sicherungsordner zurück nach
   `%APPDATA%\EldenRing\<ID>` kopieren. Bietet die Steam Cloud danach den neueren Stand an, behalte den lokalen.
 - Verlorene Runen, geänderte Stufen und erhaltene Gegenstände speichert das Spiel wie alles andere. Nimm einen eigenen
@@ -382,6 +399,7 @@ Du brauchst Visual Studio 2026 mit C++ (inklusive vcpkg) und das .NET 10 SDK.
 .\build.ps1 -Fresh                              # CMake neu konfigurieren
 ```
 
+Die [Tests](#tests) arbeiten mit temporären Dateien und laufen ohne Spiel oder Twitch-Anmeldung.
 Den Aufbau des Projekts zeigt die Übersicht unter [Project structure](#project-structure).
 
 ### Mitwirkende und Quellen

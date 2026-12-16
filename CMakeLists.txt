@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 project(
 	TotallyEldenChaos
-	VERSION 0.3.0
+	VERSION 0.3.1
 	LANGUAGES CXX
 )
 
@@ -107,3 +107,18 @@ add_custom_target(
 	VERBATIM
 )
 add_dependencies(${PROJECT_NAME}_package ${PROJECT_NAME})
+
+# Standalone tests with isolated paths. Never link the game DLL or deploy a mod.
+add_executable(ChaosTests EXCLUDE_FROM_ALL
+	tests/ChaosTests.cpp
+	src/Config.cpp
+	src/Hotkey.cpp
+	src/Rng.cpp
+	src/Game/SaveBackup.cpp
+	src/Twitch/VoteBox.cpp
+)
+target_include_directories(ChaosTests PRIVATE src)
+target_precompile_headers(ChaosTests PRIVATE src/PCH.h)
+target_compile_definitions(ChaosTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+target_compile_options(ChaosTests PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus /Zc:preprocessor)
+target_link_libraries(ChaosTests PRIVATE spdlog::spdlog)
