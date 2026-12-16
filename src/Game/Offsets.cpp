@@ -331,6 +331,7 @@ namespace Chaos::Offsets
 				state.def.instructionOffset = Int(value, "instructionOffset");
 				state.def.instructionLength = Int(value, "instructionLength");
 				state.def.additionalOffset = Int(value, "additionalOffset");
+				state.def.optional = value.is_object() && value.value("optional", false);
 				state.def.description = Str(value, "description");
 				auto kind = Str(value, "resolve");
 				std::ranges::transform(kind, kind.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -453,11 +454,16 @@ namespace Chaos::Offsets
 		return true;
 	}
 
+	static int CountRequired()
+	{
+		return static_cast<int>(std::ranges::count_if(g_store.patterns, [](const auto& p) { return !p.second.def.optional; }));
+	}
+
 	int ResolvePatterns()
 	{
 		std::scoped_lock guard(g_scanLock);
 
-		const bool pending = std::ranges::any_of(g_store.patterns, [](const auto& p) { return !p.second.address && !p.second.def.pattern.empty(); });
+		const bool pending = std::ranges::any_of(g_store.patterns, [](const auto& p) { return !p.second.address && !p.second.def.pattern.empty() && !p.second.def.optional; });
 		if (!pending) {
 			return ResolvedCount();
 		}
@@ -497,6 +503,10 @@ namespace Chaos::Offsets
 				state.message = "no match (different game version?)";
 				continue;
 			}
+			if (ambiguous && state.def.optional) {
+				state.message = "several matches";
+				continue;
+			}
 			std::uintptr_t address = 0;
 			if (!Resolve(text, module.textStart, static_cast<std::size_t>(hit), state.def, address, error)) {
 				state.message = error;
@@ -509,25 +519,27 @@ namespace Chaos::Offsets
 		}
 
 		const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
-		int        resolved = 0;
+		const int  resolved = ResolvedCount();
+		logger::info("Patterns resolved: {}/{} ({} ms)", resolved, CountRequired(), ms);
 		for (const auto& [name, state] : g_store.patterns) {
-			resolved += state.address ? 1 : 0;
+			if (state.def.optional && !state.address) {
+				logger::info("Optional pattern '{}' not found ({})", name, state.message);
+			}
 		}
-		logger::info("Patterns resolved: {}/{} ({} ms)", resolved, g_store.patterns.size(), ms);
 		return resolved;
 	}
 
 	int PatternCount()
 	{
 		std::scoped_lock guard(g_scanLock);
-		return static_cast<int>(g_store.patterns.size());
+		return CountRequired();
 	}
 
 	int ResolvedCount()
 	{
 		int count = 0;
 		for (const auto& [name, state] : g_store.patterns) {
-			count += state.address ? 1 : 0;
+			count += state.address && !state.def.optional ? 1 : 0;
 		}
 		return count;
 	}
@@ -537,7 +549,7 @@ namespace Chaos::Offsets
 		std::scoped_lock         guard(g_scanLock);
 		std::vector<std::string> result;
 		for (const auto& [name, state] : g_store.patterns) {
-			if (!state.address) {
+			if (!state.address && !state.def.optional) {
 				result.push_back(std::format("{} ({})", name, state.message));
 			}
 		}

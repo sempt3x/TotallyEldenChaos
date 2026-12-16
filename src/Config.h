@@ -57,6 +57,7 @@ namespace Chaos
 		// [Toggles] permanent changes while the game runs
 		bool spiritAshAnywhere{ false };
 		bool noMimic{ false };
+		bool giveSpiritBell{ false };  // give the Spirit Calling Bell if the character does not have it
 
 		// [Effects] effect id -> weight (0 = disabled), [Cooldowns] id -> seconds, [Durations] id -> seconds
 		std::unordered_map<std::string, int>   effectWeights;

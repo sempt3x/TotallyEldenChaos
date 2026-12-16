@@ -20,7 +20,7 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <AssemblyName>TotallyEldenChaos-Konfig</AssemblyName>
     <RootNamespace>ChaosConfig</RootNamespace>
-    <Version>0.2.3</Version>
+    <Version>0.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Totally Elden Chaos</Product>
     <AssemblyTitle>Totally Elden Chaos - Konfiguration</AssemblyTitle>

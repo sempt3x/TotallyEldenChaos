@@ -41,6 +41,8 @@ namespace Chaos::Game
 	[[nodiscard]] bool CanGiveItems();
 	bool               GiveItems(std::span<const ItemGrant> a_items);
 
+	bool SetEventFlag(std::uint32_t a_flag, bool a_on);  // false if the (optional) patterns were not found
+
 	[[nodiscard]] bool CanPlayAnimation();
 	bool               PlayAnimation(std::wstring_view a_event);  // e.g. L"W_Idle"; false if the event is unknown
 

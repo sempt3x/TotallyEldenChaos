@@ -123,6 +123,24 @@
       "offsetPosition": -13,
       "resolve": "Direct",
       "description": "Spielfunktion: Animation abspielen (hkbCharacter, L\"W_…\")"
+    },
+    // "optional": nur für Extras. Fehlt der Treffer oder ist er nicht eindeutig, entfällt nur dieses Extra, ohne Warnung.
+    "EventFlagMan": {
+      // Aus eldenring_all-in-one_Hexinton-v8.0.4.CT (EventFlagMan). Für "Geisterglocke geben" (bGiveSpiritBell).
+      "pattern": "48 8B 3D ?? ?? ?? ?? 48 85 FF ?? ?? 32 C0 E9",
+      "offsetPosition": 3,
+      "instructionLength": 7,
+      "resolve": "RipRelative",
+      "optional": true,
+      "description": "Statischer Zeiger auf den Verwalter der Ereignis-Flags"
+    },
+    "SetEventFlagFunc": {
+      // Aus eldenring_all-in-one_Hexinton-v8.0.4.CT (EventFlag_C1): (EventFlagMan, Zeiger auf Flag-ID, an/aus).
+      "pattern": "48 89 5C 24 08 48 89 74 24 18 57 48 83 EC 30 48 8B DA 41 0F B6 F8 8B 12 48 8B F1 85 D2 0F 84 ?? ?? ?? ??",
+      "offsetPosition": 0,
+      "resolve": "Direct",
+      "optional": true,
+      "description": "Spielfunktion: Ereignis-Flag setzen"
     }
   },
 

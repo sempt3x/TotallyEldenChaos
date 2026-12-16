@@ -24,6 +24,7 @@ namespace Chaos::Offsets
 		int         instructionLength{ 0 };
 		int         additionalOffset{ 0 };
 		ResolveKind resolve{ ResolveKind::kRipRelative };
+		bool        optional{ false };  // only for extras: not counted as missing, and must match exactly once
 		std::string description;
 	};
 

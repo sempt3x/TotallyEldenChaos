@@ -239,6 +239,8 @@ namespace Chaos
 					spiritAshAnywhere = ParseBool(value).value_or(spiritAshAnywhere);
 				} else if (key == "bnomimic") {
 					noMimic = ParseBool(value).value_or(noMimic);
+				} else if (key == "bgivespiritbell") {
+					giveSpiritBell = ParseBool(value).value_or(giveSpiritBell);
 				}
 			} else if (section == "effects") {
 				if (const auto weight = ParseInt(value)) {

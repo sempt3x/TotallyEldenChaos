@@ -267,6 +267,7 @@ namespace ChaosConfig.Model
 
 		public bool SpiritAshAnywhere { get => Get(false); set => Set(value); }
 		public bool NoMimic { get => Get(false); set => Set(value); }
+		public bool GiveSpiritBell { get => Get(false); set => Set(value); }
 
 		// ---------------- [Twitch]
 
@@ -488,6 +489,7 @@ namespace ChaosConfig.Model
 
 				SpiritAshAnywhere = ReadBool(a_ini, "Toggles", "bSpiritAshAnywhere", false);
 				NoMimic = ReadBool(a_ini, "Toggles", "bNoMimic", false);
+				GiveSpiritBell = ReadBool(a_ini, "Toggles", "bGiveSpiritBell", false);
 
 				TwitchEnabled = ReadBool(a_ini, "Twitch", "bEnabled", true);
 				Channel = a_ini.Get("Twitch", "sChannel") ?? "";
@@ -597,6 +599,7 @@ namespace ChaosConfig.Model
 
 			WriteBool(a_ini, "Toggles", "bSpiritAshAnywhere", SpiritAshAnywhere);
 			WriteBool(a_ini, "Toggles", "bNoMimic", NoMimic);
+			WriteBool(a_ini, "Toggles", "bGiveSpiritBell", GiveSpiritBell);
 
 			WriteBool(a_ini, "Twitch", "bEnabled", TwitchEnabled);
 			WriteString(a_ini, "Twitch", "sChannel", NormalizeChannel(Channel) ?? "");

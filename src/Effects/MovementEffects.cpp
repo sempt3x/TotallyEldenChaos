@@ -109,6 +109,239 @@ namespace Chaos
 			}
 		};
 
+		// Somewhere in the open world, away from any Site of Grace: a lake, a cliff, the middle of a forest. Only the
+		// area around the player has ground, so it first warps to a random grace (loading screen) and then carries the
+		// player a few hundred metres in a random direction, in hops that give the game time to load what is below.
+		class Anywhere final : public PositionEffect
+		{
+		public:
+			Anywhere() :
+				PositionEffect({ .id = "movement.anywhere",
+					.name = "Irgendwo im Nirgendwo",
+					.nameEn = "Middle of Nowhere",
+					.description = "Du fällst an einem völlig zufälligen Ort vom Himmel – vielleicht auch ins Wasser.",
+					.descriptionEn = "You drop from the sky at a completely random place – maybe into the water.",
+					.category = Category::kMovement,
+					.seconds = 30.0f,
+					.cooldown = 180.0f,
+					.groups = kPositionGroup,
+					.pointers = { Ptr::kPosX, Ptr::kPosY, Ptr::kPosZ, Ptr::kDataFlags },
+					.patterns = { "LuaWarp", "CSLuaEventManager" } })
+			{}
+
+			bool CanStart() override { return !Candidates().empty(); }
+
+			void Start() override
+			{
+				_phase = Phase::kDone;
+				_attempt = 0;
+				_protected = false;
+				const auto candidates = Candidates();
+				if (candidates.empty()) {
+					Warn("no places (check teleports.json)");
+					return;
+				}
+				_grace = Rng::Pick(candidates);
+				if (!Game::WarpToGrace(_grace)) {
+					Warn(std::format("warp to {} failed", _grace));
+					return;
+				}
+				Log(std::format("loading the area around {}", Teleports::GraceName(_grace)));
+				_phase = Phase::kLoading;
+				_started = _lastTick = NowMs();
+			}
+
+			void Tick(float) override
+			{
+				const auto now = NowMs();
+				const auto gap = now - _lastTick;  // no ticks during loading screens
+				_lastTick = now;
+				if (_phase == Phase::kDone) {
+					return;
+				}
+				if (_phase == Phase::kLoading) {
+					if (gap > kLoadingGap) {
+						_phase = Phase::kSettle;
+						_next = now + kSettleTime;
+					} else if (now - _started > 15'000) {
+						Warn("no loading screen after the warp");
+						_phase = Phase::kDone;
+					}
+					return;
+				}
+				if (_phase == Phase::kSettle) {
+					if (gap > kLoadingGap) {
+						_next = now + kSettleTime;
+					}
+					if (now < _next) {
+						return;
+					}
+					if (const auto position = GetPosition()) {
+						_origin = *position;
+						TakeOff(now);
+					}
+					return;
+				}
+
+				const auto hp = Get<std::int32_t>(Ptr::kHp);
+				if (gap > kLoadingGap || (hp && *hp <= 0)) {
+					Finish("died or loading screen on the way");
+					return;
+				}
+				auto position = GetPosition();
+				if (!position) {
+					return;
+				}
+				Protect();
+				// The game may move the origin of its coordinates while the player travels: follow it.
+				if (position->Distance(_expected) > kOriginShift) {
+					const Vec3 shift{ position->x - _expected.x, position->y - _expected.y, position->z - _expected.z };
+					_origin = { _origin.x + shift.x, _origin.y + shift.y, _origin.z + shift.z };
+					_target = { _target.x + shift.x, _target.y + shift.y, _target.z + shift.z };
+					Log("the game moved its coordinate origin");
+				}
+				_expected = *position;
+				if (_phase == Phase::kFly) {
+					Fly(now);
+				} else {
+					Fall(now, *position);
+				}
+			}
+
+			void Stop() override
+			{
+				// paused or out of time in mid-air: back to the grace instead of a deadly fall
+				if ((_phase == Phase::kFly || _phase == Phase::kFall) && NowMs() - _lastTick < kLoadingGap) {
+					SetPosition(_origin);
+				}
+				_phase = Phase::kDone;
+				Unprotect();
+			}
+
+		private:
+			enum class Phase
+			{
+				kLoading,
+				kSettle,
+				kFly,
+				kFall,
+				kDone
+			};
+
+			static constexpr std::int64_t kLoadingGap = 1000;
+			static constexpr std::int64_t kSettleTime = 3500;  // standing up at the grace
+			static constexpr std::int64_t kHopTime = 1500;
+			static constexpr std::int64_t kLandedTime = 1500;
+			static constexpr std::int64_t kMaxFall = 14'000;
+			static constexpr float        kHeight = 35.0f;
+			static constexpr float        kBelowMap = 200.0f;
+			static constexpr float        kOriginShift = 50.0f;
+			static constexpr int          kAttempts = 2;
+			static constexpr std::uint8_t kNoDeadNoDamage = 0x03;
+
+			// graces in the open world: IDs with ten digits (map m60, with the DLC m61)
+			static std::vector<std::uint32_t> Candidates()
+			{
+				auto result = Teleports::RandomCandidates();
+				std::erase_if(result, [](std::uint32_t a_id) { return a_id < 1'000'000'000u; });
+				return result;
+			}
+
+			void TakeOff(std::int64_t a_now)
+			{
+				++_attempt;
+				_angle = static_cast<float>(Rng::Real(0.0, std::numbers::pi * 2.0));
+				_hops = 1 + static_cast<int>(Rng::Real(0.0, 2.999));
+				_target = { _origin.x, _origin.y + kHeight, _origin.z };
+				_phase = Phase::kFly;
+				_next = a_now + 300;
+				Protect();
+				Place();
+			}
+
+			void Fly(std::int64_t a_now)
+			{
+				if (a_now >= _next) {
+					if (_hops == 0) {
+						_phase = Phase::kFall;
+						_fallStart = _still = a_now;
+						_lastY = _target.y;
+						return;
+					}
+					--_hops;
+					_next = a_now + kHopTime;
+					const auto step = static_cast<float>(Rng::Real(80.0, 150.0));
+					_target.x += std::cos(_angle) * step;
+					_target.z += std::sin(_angle) * step;
+				}
+				Place();
+			}
+
+			void Fall(std::int64_t a_now, const Vec3& a_position)
+			{
+				if (std::abs(a_position.y - _lastY) > 0.05f) {
+					_lastY = a_position.y;
+					_still = a_now;
+				}
+				if (a_position.y < _origin.y - kBelowMap) {  // no ground there, or inside a mountain
+					if (_attempt < kAttempts) {
+						Log("no ground there, trying another direction");
+						TakeOff(a_now);
+					} else {
+						Finish("no ground there, back to the grace");
+						SetPosition(_origin);
+					}
+				} else if (a_now - _still > kLandedTime) {
+					const float dx = a_position.x - _origin.x, dz = a_position.z - _origin.z;
+					Finish(std::format("landed {:.0f} m away from {}, {:+.0f} m in height", std::sqrt(dx * dx + dz * dz), Teleports::GraceName(_grace),
+						a_position.y - _origin.y));
+				} else if (a_now - _fallStart > kMaxFall) {
+					Finish("still moving after the fall");
+				}
+			}
+
+			void Place()
+			{
+				SetPosition(_target);
+				_expected = _target;
+			}
+
+			void Finish(std::string_view a_message)
+			{
+				Log(a_message);
+				_phase = Phase::kDone;
+				Unprotect();
+			}
+
+			void Protect()
+			{
+				const auto before = SetFlagBits(Ptr::kDataFlags, kNoDeadNoDamage, true);
+				if (!_protected && before) {
+					_flagsBefore = *before;
+					_protected = true;
+				}
+			}
+
+			void Unprotect()
+			{
+				if (const auto toClear = static_cast<std::uint8_t>(kNoDeadNoDamage & ~_flagsBefore); _protected && toClear != 0) {
+					SetFlagBits(Ptr::kDataFlags, toClear, false);
+				}
+				_protected = false;
+			}
+
+			Phase         _phase{ Phase::kDone };
+			std::uint32_t _grace{ 0 };
+			int           _attempt{ 0 };
+			int           _hops{ 0 };
+			float         _angle{ 0.0f };
+			float         _lastY{ 0.0f };
+			Vec3          _origin, _target, _expected;
+			std::int64_t  _started{ 0 }, _lastTick{ 0 }, _next{ 0 }, _fallStart{ 0 }, _still{ 0 };
+			std::uint8_t  _flagsBefore{ 0 };
+			bool          _protected{ false };
+		};
+
 		class Freeze final : public FlagEffect
 		{
 		public:
@@ -360,6 +593,7 @@ namespace Chaos
 		a_list.push_back(std::make_unique<TeleportUp>());
 		a_list.push_back(std::make_unique<RandomWarp>());
 		a_list.push_back(std::make_unique<BossWarp>());
+		a_list.push_back(std::make_unique<Anywhere>());
 		a_list.push_back(std::make_unique<Freeze>());
 		a_list.push_back(std::make_unique<ControlsOff>());
 		a_list.push_back(std::make_unique<Rewind>());

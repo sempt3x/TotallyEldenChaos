@@ -170,10 +170,11 @@ namespace ChaosConfig.Core
 			["Toggles.Section"] = ("Spielregeln", "Game rules"),
 			["Toggles.SpiritAsh"] = ("Geisterasche überall beschwörbar", "Spirit ashes can be summoned anywhere"),
 			["Toggles.SpiritAshDesc"] = ("Auch weit weg vom Wiedergeburtsmonument. Nötig bleiben die Geisterglocke (Spirit Calling Bell) und die Kosten, bei der Mimic-Träne 660 HP.", "Also far away from a Rebirth Monument. You still need the Spirit Calling Bell and the cost, 660 HP for the Mimic Tear."),
+			["Toggles.Bell"] = ("Geisterglocke automatisch geben", "Give the Spirit Calling Bell"),
+			["Toggles.BellDesc"] = ("Fehlt deinem Charakter die Glocke, bekommt er sie kurz nach dem Laden. Sie bleibt im Spielstand.", "If your character doesn't have the bell, they get it shortly after loading. It stays in your save."),
 			["Toggles.NoMimic"] = ("Mimic-Träne sperren", "Block the Mimic Tear"),
 			["Toggles.NoMimicDesc"] = ("Als Herausforderung: Die Mimic-Träne ist ausgegraut und nicht benutzbar.", "As a challenge: the Mimic Tear is greyed out and cannot be used."),
-			["Toggles.Hint"] = ("Die Schalter ändern Spieldaten nur im Speicher, solange das Spiel läuft. Dein Spielstand bleibt unberührt.",
-				"The toggles only change game data in memory while the game runs. Your save stays untouched."),
+			["Toggles.Hint"] = ("Die Schalter ändern Spieldaten nur im Speicher, solange das Spiel läuft. Nur die Geisterglocke bleibt im Spielstand.", "The toggles only change game data in memory while the game runs. Only the Spirit Calling Bell stays in your save."),
 
 			// ---------------------------------------------------------------- Twitch
 			["Page.Twitch"] = ("Twitch", "Twitch"),

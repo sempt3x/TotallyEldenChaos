@@ -66,6 +66,7 @@ namespace Chaos
 		void StopAll();
 		void Reset();
 		void ApplyToggles();
+		void GiveSpiritBell(float a_delta);
 		void CheckSpiritAsh();  // spirit ashes anywhere is on: says what else keeps them greyed out
 		void SetToggle(bool& a_state, bool a_on, std::initializer_list<std::string_view> a_patches, std::string_view a_name,
 			std::string_view a_nameEn, bool a_announce);
@@ -95,6 +96,10 @@ namespace Chaos
 		bool                                                                _noMimicOn{ false };
 		bool                                                                _wantSpiritAsh{ false };
 		bool                                                                _wantNoMimic{ false };
+		float                                                               _bellTimer{ 0.0f };     // seconds since the character was loaded
+		bool                                                                _bellGiven{ false };    // given, not yet checked
+		bool                                                                _bellDone{ false };     // nothing more to do for this character
+		bool                                                                _bellFailed{ false };   // did not arrive: no more tries
 		std::uint64_t                                                       _nextSerial{ 1 };
 		std::uint64_t                                                       _triggerCount{ 0 };
 		Effect*                                                             _lastEffect{ nullptr };

@@ -70,7 +70,7 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 |---|---|
 | General | Language, time between effects, effect durations, chaos active right away, save backup |
 | Effects | Turn every effect on or off, its weight, duration and cooldown |
-| Toggles | Permanent changes: spirit ashes anywhere, block the Mimic Tear |
+| Toggles | Permanent changes: spirit ashes anywhere, give the Spirit Calling Bell, block the Mimic Tear |
 | Keys | Click a key and press the new one |
 | Twitch | Channel, voting mode, chat messages, **"Sign in with Twitch"**, own Client ID |
 | Display | Size, timer bar, effect list, banner, vote panel, font, colour |
@@ -109,14 +109,15 @@ should write. You never type a password or token into the mod. The login is stor
 `%LOCALAPPDATA%\TotallyEldenChaos\TwitchLogin.dat`. If it has expired, the mod opens the browser again at the next start.
 To use your own Twitch application, enter its Client ID at `sClientId`.
 
-### Effects (70)
+### Effects (71)
 
 **Instant:** Instant Death · Down to 1 HP · Full Heal · Half Health · HP Roulette · Life Swap · Russian Roulette ·
 Up, Up and Away · Random Teleport · Boss Teleport · Random Reward · Wheel of Fortune · Runes Halved · Rune Gift ·
 Runes Gone · Double Runes · Rune Lottery · Level Up\* · Maxed Stat\*\* · Withered Stat\*\* · Back to Level 1\*\* ·
 Random Blessing / Curse · Nothing · Sudden Midnight · Sudden Noon · Time Warp
 
-**Timed:** God Mode · Pacifist · No FP · One Hit and You're Dead · Regeneration · Second Chance · FP Drain ·
+**Timed:** Middle of Nowhere ·
+God Mode · Pacifist · No FP · One Hit and You're Dead · Regeneration · Second Chance · FP Drain ·
 Infinite FP · Double Pain · Shield Wall · Lucky Shield · Cursed Healing · Keep Moving! · Don't Move! · Frozen ·
 Controller Unplugged · Rewind · Lag King · Teleport Fever · Rooted · No Stamina · Infinite Stamina · Heavy Legs ·
 Empty Flasks · Infinite Items · No Mimic · First Person · Fish Eye · Bird's Eye View · Runes in Escrow · Rune Tax ·
@@ -124,6 +125,9 @@ Rune Leak · Rune Spring · One Punch Man · Immortal Enemies · Ceasefire · Ti
 Random Animation · Slow Motion · Turbo · Wavy Time · Battle Fever
 
 \* changes your character permanently · \*\* changes your character permanently and is **off** by default
+
+*Random Teleport* goes to a random Site of Grace. *Middle of Nowhere* drops you from the sky anywhere in the open world,
+which can be a lake, a cliff or deep water. The fall itself does not hurt, but the place can.
 
 Long effects run for 90 s and short ones for 30 s by default, so several are often active at once. Effects that would
 get in each other's way (e.g. *Slow Motion* and *Turbo*) never run together.
@@ -151,7 +155,8 @@ are used too (only if you own the DLC).
 **Spirit ashes are greyed out:** *Spirit ashes anywhere* is off by default. Turn it on with **Ctrl+F8** or in the config
 tool. It only removes the distance to the Rebirth Monument. You still need the **Spirit Calling Bell** and enough FP or HP:
 the Mimic Tear costs **660 HP**, not FP. If the bell or the HP for the Mimic Tear are missing, the mod tells you when you
-turn it on.
+turn it on. *Give the Spirit Calling Bell* on the page *Toggles* (`bGiveSpiritBell = true`) gives you the bell right from
+the start; it stays in your save.
 
 `TotallyEldenChaos.log` in the mod folder lists the game version, the patterns found, the Twitch connection and every
 effect. If the game crashes, the mod writes a crash report at the end of it. The log is overwritten at the next start, so
@@ -271,7 +276,7 @@ Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern
 |---|---|
 | Allgemein | Sprache, Zeit zwischen Effekten, Effektdauern, Chaos sofort aktiv, Sicherung des Spielstands |
 | Effekte | Jeden Effekt an- oder ausschalten, dazu Gewichtung, Dauer und Abklingzeit |
-| Schalter | Dauerhafte Änderungen: Geisterasche überall, Mimic-Träne sperren |
+| Schalter | Dauerhafte Änderungen: Geisterasche überall, Geisterglocke geben, Mimic-Träne sperren |
 | Tasten | Taste anklicken und die neue drücken |
 | Twitch | Kanal, Abstimmungsart, Chatnachrichten, **„Mit Twitch anmelden“**, eigene Client-ID |
 | Anzeige | Größe, Timer-Leiste, Effektliste, Banner, Abstimmungsfeld, Schrift, Farbe |
@@ -309,7 +314,7 @@ verschlüsselt für deinen Windows-Benutzer in `%LOCALAPPDATA%\TotallyEldenChaos
 öffnet die Mod beim nächsten Start wieder den Browser. Für eine eigene Twitch-Anwendung trägst du deren Client-ID bei
 `sClientId` ein.
 
-### Effekte (70)
+### Effekte (71)
 
 **Sofort:** Sofortiger Tod · Nur noch 1 HP · Volle Heilung · Halbe HP · HP-Roulette · Lebenstausch ·
 Russisches Roulette · Ab in die Luft · Zufälliger Teleport · Boss-Teleport · Zufallsbelohnung · Glücksrad ·
@@ -317,7 +322,8 @@ Runen halbiert · Runen-Geschenk · Runen weg · Doppelte Runen · Runen-Lotteri
 Attribut maximal\*\* · Attribut verkümmert\*\* · Zurück auf Stufe 1\*\* · Segen oder Fluch · Nichts ·
 Plötzlich Mitternacht · Plötzlich Mittag · Zeitsprung
 
-**Mit Dauer:** Gottmodus · Pazifist · Keine FP · Ein Treffer und tot · Regeneration · Zweite Chance · FP-Abfluss ·
+**Mit Dauer:** Irgendwo im Nirgendwo ·
+Gottmodus · Pazifist · Keine FP · Ein Treffer und tot · Regeneration · Zweite Chance · FP-Abfluss ·
 Unendlich FP · Doppelter Schmerz · Schildwall · Glücksschild · Verfluchte Heilung · Bleib in Bewegung! ·
 Nicht bewegen! · Eingefroren · Controller weg · Zurückspulen · Lag-König · Teleport-Fieber · Wurzeln geschlagen ·
 Keine Ausdauer · Unendlich Ausdauer · Schwere Beine · Leere Tränke · Unendliche Gegenstände · Kein Mimic ·
@@ -326,6 +332,10 @@ One Punch Man · Unsterblich – alle · Waffenstillstand · Zeitstopp · Tarnka
 Zeitlupe · Turbo · Wellenzeit · Kampfrausch
 
 \* verändert deinen Charakter dauerhaft · \*\* verändert deinen Charakter dauerhaft und ist ab Werk **aus**
+
+*Zufälliger Teleport* führt zu einem zufälligen Ort der Gnade. *Irgendwo im Nirgendwo* lässt dich irgendwo in der offenen
+Welt vom Himmel fallen, auch in einen See, auf eine Klippe oder in tiefes Wasser. Der Sturz selbst tut nicht weh, der Ort
+vielleicht schon.
 
 Lange Effekte laufen standardmäßig 90 s, kurze 30 s, deshalb sind oft mehrere gleichzeitig aktiv. Effekte, die sich
 gegenseitig stören würden (z. B. *Zeitlupe* und *Turbo*), laufen nie zusammen.
@@ -354,7 +364,8 @@ Erdtree vor (nur wenn du den DLC besitzt).
 **Geisterasche ist ausgegraut:** *Geisterasche überall* ist ab Werk aus. Einschalten kannst du es mit **Strg+F8** oder im
 Konfig-Tool. Es hebt nur den Abstand zum Wiedergeburtsmonument auf. Nötig bleiben die **Geisterglocke (Spirit Calling
 Bell)** und genug FP oder HP: Die Mimic-Träne kostet **660 HP**, keine FP. Fehlen die Glocke oder die HP für die
-Mimic-Träne, sagt dir die Mod das beim Einschalten.
+Mimic-Träne, sagt dir die Mod das beim Einschalten. Mit *Geisterglocke automatisch geben* auf der Seite *Schalter*
+(`bGiveSpiritBell = true`) bekommst du die Glocke von Anfang an. Sie bleibt im Spielstand.
 
 In `TotallyEldenChaos.log` im Mod-Ordner stehen die Spielversion, die gefundenen Muster, die Twitch-Verbindung und jeder
 Effekt. Stürzt das Spiel ab, schreibt die Mod einen Absturzbericht ans Ende. Das Log wird beim nächsten Start

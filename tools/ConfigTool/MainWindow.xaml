@@ -321,6 +321,9 @@
                                         <CheckBox IsChecked="{Binding Config.SpiritAshAnywhere}" />
                                     </StackPanel>
                                 </c:SettingRow>
+                                <c:SettingRow Title="{c:Tr Toggles.Bell}" Description="{c:Tr Toggles.BellDesc}">
+                                    <CheckBox IsChecked="{Binding Config.GiveSpiritBell}" />
+                                </c:SettingRow>
                                 <c:SettingRow Title="{c:Tr Toggles.NoMimic}" Description="{c:Tr Toggles.NoMimicDesc}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Config.HotkeyNoMimicText}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,16,0" />

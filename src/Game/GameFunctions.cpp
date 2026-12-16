@@ -15,6 +15,7 @@ namespace Chaos::Game
 
 		using WarpFn = void(__fastcall*)(std::uintptr_t a_imitation, std::uintptr_t a_proxy, std::uint64_t a_grace, std::uint64_t a_unused);
 		using ItemGiveFn = void(__fastcall*)(std::uintptr_t a_manager, void* a_table, void* a_data, std::uint64_t a_unused);
+		using SetEventFlagFn = void(__fastcall*)(std::uintptr_t a_manager, const std::uint32_t* a_flag, std::uint8_t a_on);
 		using PlayAnimationFn = std::uint32_t(__fastcall*)(std::uintptr_t a_hkbCharacter, const wchar_t* a_event);
 
 		// SEH guards: plain functions without C++ objects (MSVC cannot mix __try with unwinding)
@@ -32,6 +33,16 @@ namespace Chaos::Game
 		{
 			__try {
 				a_fn(a_manager, a_table, a_data, 0);
+				return true;
+			} __except (EXCEPTION_EXECUTE_HANDLER) {
+				return false;
+			}
+		}
+
+		bool CallSetEventFlag(SetEventFlagFn a_fn, std::uintptr_t a_manager, const std::uint32_t* a_flag, std::uint8_t a_on) noexcept
+		{
+			__try {
+				a_fn(a_manager, a_flag, a_on);
 				return true;
 			} __except (EXCEPTION_EXECUTE_HANDLER) {
 				return false;
@@ -236,6 +247,21 @@ namespace Chaos::Game
 				logger::error("ItemGive crashed inside the game function (caught)");
 				return false;
 			}
+		}
+		return true;
+	}
+
+	bool SetEventFlag(std::uint32_t a_flag, bool a_on)
+	{
+		const auto function = Offsets::Pattern("SetEventFlagFunc");
+		const auto global = Offsets::Pattern("EventFlagMan");
+		const auto manager = global ? Mem::ReadPointer(*global) : std::nullopt;
+		if (!function || !manager || !PlayerLoaded()) {
+			return false;
+		}
+		if (!CallSetEventFlag(reinterpret_cast<SetEventFlagFn>(*function), *manager, &a_flag, a_on ? 1 : 0)) {
+			logger::error("SetEventFlag crashed inside the game function (caught)");
+			return false;
 		}
 		return true;
 	}

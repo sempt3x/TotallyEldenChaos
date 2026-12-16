@@ -18,6 +18,9 @@ namespace Chaos
 {
 	namespace
 	{
+		constexpr std::uint32_t kBell = 0x4000'1FDE;  // Spirit Calling Bell (key item 8158)
+		constexpr std::uint32_t kBellFlag = 60110;
+
 		template <class F>
 		bool Guarded(const Effect* a_effect, const char* a_what, F&& a_fn)
 		{
@@ -191,10 +194,13 @@ namespace Chaos
 		if (inWorld != _lastInWorld) {
 			logger::info("State: player {}", inWorld ? "loaded" : "not loaded (title or loading screen)");
 			_lastInWorld = inWorld;
+			_bellTimer = 0.0f;  // maybe another character
+			_bellGiven = _bellDone = false;
 		}
 
 		if (inWorld) {
 			ApplyToggles();
+			GiveSpiritBell(a_delta);
 			if (reset) {
 				Reset();
 			}
@@ -288,13 +294,41 @@ namespace Chaos
 		}
 	}
 
+	void Controller::GiveSpiritBell(float a_delta)
+	{
+		if (!Config::Get().giveSpiritBell || _bellDone || _bellFailed) {
+			return;
+		}
+		_bellTimer += a_delta;
+		if (_bellTimer < (_bellGiven ? 11.0f : 8.0f)) {
+			return;  // not right after the loading screen
+		}
+		const auto owned = Game::HasKeyItem(kBell);
+		if (!owned) {
+			logger::warn("Spirit Calling Bell: key items not readable");
+			_bellFailed = true;
+		} else if (*owned) {
+			// the flag the game sets when Renna hands it over
+			const bool flag = Game::SetEventFlag(kBellFlag, true);
+			logger::info("Spirit Calling Bell: owned{}, event flag {} {}", _bellGiven ? " (given by the mod)" : "", kBellFlag, flag ? "set" : "not available");
+			_bellDone = true;
+		} else if (_bellGiven) {
+			logger::warn("Spirit Calling Bell: given, but it did not arrive");
+			_bellFailed = true;
+		} else {
+			const Game::ItemGrant grant{ kBell, 1 };
+			_bellGiven = Game::GiveItems({ &grant, 1 });
+			_bellFailed = !_bellGiven;
+			logger::info("Spirit Calling Bell: missing, {}", _bellGiven ? "giving it" : "could not give it");
+		}
+	}
+
 	void Controller::CheckSpiritAsh()
 	{
 		if (!_spiritAshOn) {
 			return;
 		}
 		// The game has two more conditions besides the Rebirth Monument: the Spirit Calling Bell and the cost.
-		constexpr std::uint32_t kBell = 0x4000'1FDE;
 		constexpr std::int32_t  kMimicTear = 207000;
 		constexpr std::uint32_t kConsumeHp = 0x82;  // EquipParamGoods consumeHP
 

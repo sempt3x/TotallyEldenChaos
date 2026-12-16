@@ -110,7 +110,7 @@ namespace ChaosConfig.Core
 		static HttpClient CreateClient()
 		{
 			var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			client.DefaultRequestHeaders.UserAgent.ParseAdd("TotallyEldenChaos-Konfig/0.2.3");
+			client.DefaultRequestHeaders.UserAgent.ParseAdd("TotallyEldenChaos-Konfig/0.3.0");
 			return client;
 		}
 
