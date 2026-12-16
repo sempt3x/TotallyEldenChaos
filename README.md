@@ -94,6 +94,13 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 3. Chat types `1`, `2` or `3`. Every viewer has one vote per round and can change it with a new message.
 4. When the timer at the top runs out, the winner starts and a new vote begins.
 
+> [!IMPORTANT]
+> **Streaming with OBS Studio?** The vote panel, timer bar and effect list are part of the mod's overlay.
+> In OBS, open the properties of your [**Game Capture**](https://obsproject.com/kb/game-capture-source) source,
+> choose **Capture specific window** and select `eldenring.exe`. Enable **Capture third-party overlays (such as Steam)**.
+> This option is off by default and unavailable in **Window Capture**. Check the OBS preview before going live.
+> If the overlay is still missing, restart Elden Ring and check again.
+
 For voting, the mod only reads the public chat, anonymously and encrypted. That needs no login. Without a channel, the
 mod picks the effects itself.
 
@@ -310,6 +317,13 @@ festlegen: im Tool unter *Allgemein → Sprache* oder in der INI mit `sLanguage 
 3. Der Chat schreibt `1`, `2` oder `3`. Jeder Zuschauer hat eine Stimme pro Runde und kann sie mit einer neuen Nachricht
    ändern.
 4. Läuft der Timer oben ab, startet der Gewinner und eine neue Abstimmung beginnt.
+
+> [!IMPORTANT]
+> **Du streamst mit OBS Studio?** Abstimmungsfeld, Timer-Leiste und Effektliste gehören zum Overlay der Mod.
+> Öffne in OBS die Eigenschaften der [**Spielaufnahme**](https://obsproject.com/kb/game-capture-source),
+> wähle **Bestimmtes Fenster erfassen** und dann `eldenring.exe`. Aktiviere **Drittanbieter-Overlays aufnehmen (z. B. Steam)**.
+> Diese Option ist standardmäßig aus. Bei der **Fensteraufnahme** gibt es sie nicht.
+> Prüfe vor dem Stream die OBS-Vorschau. Fehlt das Overlay noch, starte Elden Ring neu und prüfe die Vorschau erneut.
 
 Für die Abstimmung liest die Mod nur den öffentlichen Chat mit, anonym und verschlüsselt. Dafür ist keine Anmeldung nötig.
 Ohne Kanal wählt die Mod die Effekte selbst aus.
