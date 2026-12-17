@@ -14,8 +14,14 @@ namespace Chaos::Patches
 			bool                      code{ false };
 		};
 
-		std::mutex                                                g_lock;
-		std::map<std::string, std::vector<SavedBytes>, std::less<>> g_applied;
+		struct AppliedPatch
+		{
+			std::vector<SavedBytes> saved;
+			std::set<Owner>         owners;
+		};
+
+		std::mutex                                     g_lock;
+		std::map<std::string, AppliedPatch, std::less<>> g_applied;
 
 		// ------------------------------------------------------------------ param tables
 
@@ -237,10 +243,11 @@ namespace Chaos::Patches
 		return def && Offsets::HasPattern(def->base);
 	}
 
-	bool Apply(std::string_view a_name, std::string& a_error)
+	bool Apply(std::string_view a_name, Owner a_owner, std::string& a_error)
 	{
 		std::scoped_lock guard(g_lock);
-		if (g_applied.contains(a_name)) {
+		if (const auto it = g_applied.find(a_name); it != g_applied.end()) {
+			it->second.owners.insert(a_owner);
 			return true;
 		}
 		std::vector<SavedBytes> saved;
@@ -258,18 +265,18 @@ namespace Chaos::Patches
 			return false;
 		}
 		logger::info("Patch '{}' applied ({} values)", a_name, saved.size());
-		g_applied.emplace(std::string(a_name), std::move(saved));
+		g_applied.emplace(std::string(a_name), AppliedPatch{ std::move(saved), { a_owner } });
 		return true;
 	}
 
-	void Revert(std::string_view a_name)
+	void Revert(std::string_view a_name, Owner a_owner)
 	{
 		std::scoped_lock guard(g_lock);
 		const auto       it = g_applied.find(a_name);
-		if (it == g_applied.end()) {
+		if (it == g_applied.end() || !it->second.owners.erase(a_owner) || !it->second.owners.empty()) {
 			return;
 		}
-		Restore(it->second);
+		Restore(it->second.saved);
 		logger::info("Patch '{}' reverted", a_name);
 		g_applied.erase(it);
 	}
@@ -306,8 +313,8 @@ namespace Chaos::Patches
 	void RevertAll()
 	{
 		std::scoped_lock guard(g_lock);
-		for (const auto& [name, saved] : g_applied) {
-			Restore(saved);
+		for (const auto& [name, patch] : g_applied) {
+			Restore(patch.saved);
 		}
 		g_applied.clear();
 	}

@@ -20,7 +20,14 @@ namespace Chaos::SaveBackup
 		bool SaveName(const fs::path& a_path)
 		{
 			const auto name = a_path.filename().wstring();
-			return name.starts_with(L"ER0000.") && !name.ends_with(L".bak");
+			return ::_wcsicmp(name.c_str(), L"ER0000.sl2") == 0 || ::_wcsicmp(name.c_str(), L"ER0000.co2") == 0;
+		}
+
+		bool CoveredBy(const fs::directory_entry& a_file, const fs::path& a_current)
+		{
+			// A co-op-only snapshot must never displace a missing base-game save or vice versa.
+			return SaveName(a_file.path()) && fs::is_regular_file(a_file.symlink_status()) &&
+			       fs::is_regular_file(fs::symlink_status(a_current / a_file.path().filename()));
 		}
 
 		bool Timestamp(std::wstring_view a_name)
@@ -46,8 +53,8 @@ namespace Chaos::SaveBackup
 				if (path == a_current || !Timestamp(path.filename().native()) || !PlainDirectory(path)) {
 					continue;
 				}
-				if (!fs::is_empty(path) && std::ranges::all_of(fs::directory_iterator(path), [](const auto& file) {
-					    return SaveName(file.path()) && fs::is_regular_file(file.symlink_status());
+				if (!fs::is_empty(path) && std::ranges::all_of(fs::directory_iterator(path), [&](const auto& file) {
+					    return CoveredBy(file, a_current);
 				    })) {
 					folders.push_back(path);
 				}
@@ -56,7 +63,7 @@ namespace Chaos::SaveBackup
 			for (std::size_t i = 0; i + a_keep <= folders.size(); ++i) {
 				const auto& folder = folders[i];
 				for (const auto& file : fs::directory_iterator(folder)) {
-					if (SaveName(file.path()) && fs::is_regular_file(file.symlink_status())) {
+					if (CoveredBy(file, a_current)) {
 						fs::remove(file.path());
 					}
 				}
@@ -68,7 +75,11 @@ namespace Chaos::SaveBackup
 		{
 			std::vector<fs::path> saves;
 			for (const auto& file : fs::directory_iterator(a_account)) {
-				if (SaveName(file.path()) && file.is_regular_file()) {
+				if (SaveName(file.path())) {
+					if (!fs::is_regular_file(file.symlink_status()) || file.file_size() == 0) {
+						logger::warn("Save backup: empty or invalid save {}, keeping previous backups", Paths::ToUtf8(file.path()));
+						return 0;
+					}
 					saves.push_back(file.path());
 				}
 			}
@@ -88,7 +99,11 @@ namespace Chaos::SaveBackup
 			// Publish only complete snapshots. A failed copy must never displace a good backup.
 			try {
 				for (const auto& save : saves) {
-					fs::copy_file(save, staging / save.filename());
+					const auto copy = staging / save.filename();
+					const auto size = fs::file_size(save);
+					if (!size || !fs::copy_file(save, copy) || fs::file_size(copy) != size || fs::file_size(save) != size) {
+						throw fs::filesystem_error("incomplete save backup", save, std::make_error_code(std::errc::io_error));
+					}
 				}
 				fs::rename(staging, target);
 			} catch (const fs::filesystem_error&) {

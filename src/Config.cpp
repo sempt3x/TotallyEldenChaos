@@ -152,11 +152,9 @@ namespace Chaos
 				continue;
 			}
 			const auto key = Lower(Trim(std::string_view(text).substr(0, eq)));
-			auto       value = Trim(std::string_view(text).substr(eq + 1));
-			// inline comment: "key = value ; comment"
-			if (const auto sc = value.find(" ;"); sc != std::string::npos) {
-				value = Trim(std::string_view(value).substr(0, sc));
-			}
+			// Split before trimming so "key = ; comment" has an empty value.
+			const auto raw = std::string_view(text).substr(eq + 1);
+			const auto value = Trim(raw.substr(0, raw.find(" ;")));
 
 			if (section == "general") {
 				if (key == "feffectinterval") {

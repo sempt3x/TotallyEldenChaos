@@ -324,6 +324,10 @@ namespace Chaos::Offsets
 
 		if (const auto it = json->find("patterns"); it != json->end() && it->is_object()) {
 			for (const auto& [name, value] : it->items()) {
+				if (!value.is_object() || (value.contains("optional") && !value["optional"].is_boolean())) {
+					logger::warn("offsets.json: ignoring pattern '{}', expected an object with optional boolean 'optional'", name);
+					continue;
+				}
 				PatternState state;
 				state.def.name = name;
 				state.def.pattern = Str(value, "pattern");
@@ -331,7 +335,7 @@ namespace Chaos::Offsets
 				state.def.instructionOffset = Int(value, "instructionOffset");
 				state.def.instructionLength = Int(value, "instructionLength");
 				state.def.additionalOffset = Int(value, "additionalOffset");
-				state.def.optional = value.is_object() && value.value("optional", false);
+				state.def.optional = value.value("optional", false);
 				state.def.description = Str(value, "description");
 				auto kind = Str(value, "resolve");
 				std::ranges::transform(kind, kind.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -405,14 +409,22 @@ namespace Chaos::Offsets
 				def.base = Str(value, "base");
 				def.param = Str(value, "param");
 				def.description = Str(value, "description");
-				if (const auto rows = value.find("rows"); rows != value.end() && rows->is_array()) {
+				bool valid = !def.param.empty();
+				if (const auto rows = value.find("rows"); rows != value.end()) {
+					if (!rows->is_array()) {
+						logger::warn("offsets.json: ignoring param patch '{}', rows must be an array", name);
+						continue;
+					}
 					for (const auto& r : *rows) {
-						if (const auto id = JsonFile::ParseNumber(r)) {
-							def.rows.push_back(static_cast<std::int32_t>(*id));
+						const auto id = JsonFile::ParseNumber(r);
+						if (!id || *id < INT32_MIN || *id > INT32_MAX) {
+							logger::warn("offsets.json: invalid row in param patch '{}'", name);
+							valid = false;  // never turn a malformed selection into "all rows"
+							break;
 						}
+						def.rows.push_back(static_cast<std::int32_t>(*id));
 					}
 				}
-				bool valid = !def.param.empty();
 				if (const auto fields = value.find("fields"); fields != value.end() && fields->is_array()) {
 					for (const auto& f : *fields) {
 						ParamField field;
@@ -429,7 +441,7 @@ namespace Chaos::Offsets
 							                                                  }
 						                                                  }()) :
 						                        std::nullopt;
-						if (!offset || *offset < 0 || *offset >= 0x10000 || !type || !number) {
+						if (!offset || *offset < 0 || *offset >= 0x10000 || !type || !number || !std::isfinite(*number)) {
 							logger::warn("offsets.json: param patch '{}': field '{}' is invalid", name, field.name);
 							valid = false;
 							break;

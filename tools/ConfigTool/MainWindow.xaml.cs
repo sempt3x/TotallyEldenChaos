@@ -20,7 +20,6 @@ namespace ChaosConfig
 	{
 		readonly MainModel _model = new MainModel();
 		readonly DispatcherTimer _gameWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
-		IniFile _ini;
 
 		public MainWindow(string[] a_args)
 		{
@@ -52,11 +51,9 @@ namespace ChaosConfig
 		{
 			SetIniPath(a_path);
 			try {
-				_ini = a_path != null ? IniFile.Load(a_path) : IniFile.Empty();
-				Config.Load(_ini);
+				Config.Load(a_path != null ? IniFile.Load(a_path) : IniFile.Empty());
 			} catch (Exception e) {
-				_ini = IniFile.Empty();
-				Config.Load(_ini);
+				Config.LoadDefaults();
 				_model.Flash(() => Loc.F("Ini.ReadFailed", e.Message), true);
 			}
 		}
@@ -79,11 +76,11 @@ namespace ChaosConfig
 			}
 			try {
 				// re-read first, so edits made meanwhile in another editor survive in untouched lines
-				var ini = File.Exists(_model.IniPath) ? IniFile.Load(_model.IniPath) : IniFile.Empty();
-				Config.Save(ini);
+				var exists = File.Exists(_model.IniPath);
+				var ini = exists ? IniFile.Load(_model.IniPath) : IniFile.Empty();
+				Config.Save(ini, a_writeAll: !exists);
 				ini.Save(_model.IniPath);
-				_ini = ini;
-				Config.IsDirty = false;
+				Config.Load(ini);  // include external edits in the next baseline
 				var running = _model.GameRunning;
 				_model.Flash(() => Loc.T(running ? "Save.DoneRunning" : "Save.Done"), false);
 				return true;

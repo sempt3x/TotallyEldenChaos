@@ -203,25 +203,22 @@ namespace ChaosConfig.Core
 
 		static string ValueOf(string a_line)
 		{
-			var value = a_line.Substring(a_line.IndexOf('=') + 1).Trim();
+			var value = a_line.Substring(a_line.IndexOf('=') + 1);
 			var comment = value.IndexOf(" ;", StringComparison.Ordinal);
-			return comment >= 0 ? value.Substring(0, comment).Trim() : value;
+			return (comment >= 0 ? value.Substring(0, comment) : value).Trim();
 		}
 
 		static string Replace(string a_line, string a_value)
 		{
 			var eq = a_line.IndexOf('=');
 			var rest = a_line.Substring(eq + 1);
-			var spacing = rest.Length - rest.TrimStart().Length;
-			var trimmed = rest.Trim();
-			var tail = "";
-			var comment = trimmed.IndexOf(" ;", StringComparison.Ordinal);
-			if (comment >= 0) {
-				// keep the inline comment and its distance to the value
-				var valueEnd = trimmed.Substring(0, comment).TrimEnd().Length;
-				tail = trimmed.Substring(valueEnd);
+			var comment = rest.IndexOf(" ;", StringComparison.Ordinal);
+			var body = comment < 0 ? rest : rest.Substring(0, comment);
+			var pad = body.Substring(0, body.Length - body.TrimStart().Length);
+			var tail = comment < 0 ? "" : rest.Substring(Math.Max(pad.Length, body.TrimEnd().Length));
+			if (a_value.Length > 0 && body.Length == 0) {
+				pad = " ";
 			}
-			var pad = a_value.Length == 0 && tail.Length == 0 ? "" : new string(' ', Math.Max(spacing, 1));
 			return a_line.Substring(0, eq + 1) + pad + a_value + tail;
 		}
 	}

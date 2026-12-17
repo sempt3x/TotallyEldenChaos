@@ -199,6 +199,7 @@ namespace Chaos
 		}
 
 		if (inWorld) {
+			RefundPendingRunes();
 			ApplyToggles();
 			GiveSpiritBell(a_delta);
 			if (reset) {
@@ -285,12 +286,12 @@ namespace Chaos
 			return;
 		}
 		_togglesApplied = true;
-		if (_wantSpiritAsh) {
-			SetToggle(_spiritAshOn, true, { "SpiritAshAnywhere", "SpiritAshAnywhereRange" }, "Geisterasche überall", "Spirit Ashes Anywhere", false);
+		if (_wantSpiritAsh || _spiritAshOn) {
+			SetToggle(_spiritAshOn, _wantSpiritAsh, { "SpiritAshAnywhere", "SpiritAshAnywhereRange" }, "Geisterasche überall", "Spirit Ashes Anywhere", false);
 			CheckSpiritAsh();
 		}
-		if (_wantNoMimic) {
-			SetToggle(_noMimicOn, true, { "NoMimic" }, "Keine Mimic-Träne", "No Mimic Tear", false);
+		if (_wantNoMimic || _noMimicOn) {
+			SetToggle(_noMimicOn, _wantNoMimic, { "NoMimic" }, "Keine Mimic-Träne", "No Mimic Tear", false);
 		}
 	}
 
@@ -363,12 +364,12 @@ namespace Chaos
 			if (a_on) {
 				std::string patchError;
 				const bool  available = Patches::CodeAvailable(patch) || Patches::ParamAvailable(patch);
-				if (!available || !Patches::Apply(patch, patchError)) {
+				if (!available || !Patches::Apply(patch, Patches::Owner::kToggle, patchError)) {
 					ok = false;
 					error = available ? patchError : std::format("'{}' not available", patch);
 				}
 			} else {
-				Patches::Revert(patch);
+				Patches::Revert(patch, Patches::Owner::kToggle);
 			}
 		}
 		a_state = a_on && ok;
@@ -451,6 +452,10 @@ namespace Chaos
 				return effect;
 			}
 			candidates.erase(it);
+		}
+		// Avoid repeats while another effect can run. Never add a repeat to fill a vote.
+		if (a_exclude.empty() && _lastEffect && !OnCooldown(_lastEffect) && IsStartable(_lastEffect)) {
+			return _lastEffect;
 		}
 		return nullptr;
 	}
@@ -686,6 +691,7 @@ namespace Chaos
 		}
 
 		Effect* chosen = nullptr;
+		int winnerVotes = 0;
 		for (const auto index : order) {
 			auto effect = _vote.options[index];
 			if (!effect) {
@@ -693,6 +699,7 @@ namespace Chaos
 			}
 			if (effect && IsStartable(effect)) {
 				chosen = effect;
+				winnerVotes = votesFor(index);
 				break;
 			}
 		}
@@ -707,12 +714,6 @@ namespace Chaos
 		logger::info("Vote #{} ended: votes {} ({} voters) -> {}", _vote.id, counts, tally.total, chosen ? chosen->Info().id : "nothing"sv);
 
 		if (chosen && config.ChatMessagesEnabled() && config.chatWinnerMessage) {
-			int winnerVotes = 0;
-			for (std::size_t i = 0; i < optionCount; ++i) {
-				if (_vote.options[i] == chosen) {
-					winnerVotes = votesFor(i);
-				}
-			}
 			TwitchChat::Get().QueueMessage(tally.total == 0 ?
 					TrFormat("Keine Stimmen, der Zufall wählt: {}", "No votes, chance picks: {}", chosen->Name()) :
 					TrFormat("Gewonnen: {} ({} von {} Stimmen)", "Winner: {} ({} of {} votes)", chosen->Name(), winnerVotes, tally.total));

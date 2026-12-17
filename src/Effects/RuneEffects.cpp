@@ -1,4 +1,5 @@
 #include "Effects/Common.h"
+#include "Game/GameFunctions.h"
 
 namespace Chaos
 {
@@ -8,6 +9,22 @@ namespace Chaos
 
 		const std::vector<std::string_view> kRunePointers{ Ptr::kRunes };
 		const std::vector<std::string_view> kRuneFlowGroup{ "rune_flow" };
+
+		// Controller thread only. A loading screen can change the character and the
+		// addresses of player data. Never retain a pointer across frames.
+		std::map<int, std::uint32_t> pendingRefunds;
+
+		std::optional<int> CurrentSlot()
+		{
+			const auto slot = Offsets::Get<std::int32_t>(Ptr::kSaveSlot);
+			return slot && *slot >= 0 && *slot < 10 ? slot : std::nullopt;
+		}
+
+		bool WriteRunes(int a_slot, std::uintptr_t a_address, std::uint32_t a_amount)
+		{
+			return Game::PlayerLoaded() && CurrentSlot() == a_slot && Offsets::Pointer(Ptr::kRunes) == a_address &&
+			       Mem::Write(a_address, a_amount);
+		}
 
 		// one change of the held runes
 		class RuneChange final : public Effect
@@ -70,35 +87,55 @@ namespace Chaos
 					.seconds = 60.0f,
 					.cooldown = 180.0f,
 					.groups = kRuneFlowGroup,
-					.pointers = { Ptr::kRunes, Ptr::kHp } })
+					.pointers = { Ptr::kRunes, Ptr::kHp, Ptr::kSaveSlot } })
 			{}
+
+			bool CanStart() override
+			{
+				const auto slot = CurrentSlot();
+				return slot && !pendingRefunds.contains(*slot) && Offsets::Get<std::int32_t>(Ptr::kHp).value_or(0) > 0;
+			}
 
 			void Start() override
 			{
-				_died = false;
-				_held = Get<std::uint32_t>(Ptr::kRunes).value_or(0);
-				Set<std::uint32_t>(Ptr::kRunes, 0);
+				_held = 0;
+				const auto slot = CurrentSlot();
+				const auto address = Offsets::Pointer(Ptr::kRunes);
+				const auto runes = address ? Mem::Read<std::uint32_t>(*address) : std::nullopt;
+				if (!slot || pendingRefunds.contains(*slot) || !runes || *runes > kMaxRunes ||
+				    !WriteRunes(*slot, *address, 0)) {
+					throw std::runtime_error("could not safely hold runes");
+				}
+				_owner = *slot;
+				_held = *runes;
 			}
 
 			void Tick(float) override
 			{
-				if (const auto hp = Get<std::int32_t>(Ptr::kHp); !_died && hp && *hp <= 0) {
-					_died = true;
+				if (_held && CurrentSlot() == _owner && Get<std::int32_t>(Ptr::kHp).value_or(1) <= 0) {
 					Log(std::format("died - {} runes are lost", _held));
+					_held = 0;
 				}
 			}
 
 			void Stop() override
 			{
-				if (const auto now = Get<std::uint32_t>(Ptr::kRunes); !_died && _held > 0 && now) {
-					Set<std::uint32_t>(Ptr::kRunes, ClampRunes(static_cast<double>(*now) + _held));
+				if (Game::PlayerLoaded()) {
+					Tick(0.0f);  // death on the final tick or right before a reset
 				}
-				_held = 0;
+				if (_held) {
+					pendingRefunds[_owner] = _held;
+					_held = 0;
+					RefundPendingRunes();
+					if (pendingRefunds.contains(_owner)) {
+						Log(std::format("refund deferred for save slot {}", _owner));
+					}
+				}
 			}
 
 		private:
 			std::uint32_t _held{ 0 };
-			bool          _died{ false };
+			int           _owner{ -1 };
 		};
 
 		class RuneTax final : public HpWatchEffect
@@ -192,6 +229,24 @@ namespace Chaos
 				return std::string(a_text);
 			}
 		};
+	}
+
+	void RefundPendingRunes()
+	{
+		if (pendingRefunds.empty() || !Game::PlayerLoaded()) {
+			return;
+		}
+		const auto slot = CurrentSlot();
+		const auto it = slot ? pendingRefunds.find(*slot) : pendingRefunds.end();
+		if (it == pendingRefunds.end() || Offsets::Get<std::int32_t>(Ptr::kHp).value_or(0) <= 0) {
+			return;
+		}
+		const auto address = Offsets::Pointer(Ptr::kRunes);
+		const auto now = address ? Mem::Read<std::uint32_t>(*address) : std::nullopt;
+		if (now && *now <= kMaxRunes && WriteRunes(*slot, *address, ClampRunes(static_cast<double>(*now) + it->second))) {
+			pendingRefunds.erase(it);
+			logger::info("Rune escrow returned to save slot {}", *slot);
+		}
 	}
 
 	void AddRuneEffects(EffectList& a_list)

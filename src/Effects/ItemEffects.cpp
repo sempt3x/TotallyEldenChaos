@@ -144,29 +144,19 @@ namespace Chaos
 
 			void Start() override
 			{
-				_appliedByMe = false;
-				if (Patches::IsApplied(_patch)) {
-					return;  // the permanent toggle has it on already
-				}
 				std::string error;
-				if (Patches::Apply(_patch, error)) {
-					_appliedByMe = true;
-				} else {
+				if (!Patches::Apply(_patch, Patches::Owner::kEffect, error)) {
 					Warn(std::format("patch '{}' failed: {}", _patch, error));
 				}
 			}
 
 			void Stop() override
 			{
-				if (_appliedByMe) {
-					Patches::Revert(_patch);
-				}
-				_appliedByMe = false;
+				Patches::Revert(_patch, Patches::Owner::kEffect);
 			}
 
 		private:
 			std::string_view _patch;
-			bool             _appliedByMe{ false };
 		};
 	}
 

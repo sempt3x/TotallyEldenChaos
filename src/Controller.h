@@ -22,6 +22,8 @@ namespace Chaos
 		void                      Toast(std::string a_title, std::string a_text, bool a_warning = false);
 
 	private:
+		friend void TestController();
+
 		struct ActiveEffect
 		{
 			Effect*       effect;

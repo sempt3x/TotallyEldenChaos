@@ -249,6 +249,11 @@
       "type": "float",
       "description": "Höhe (Y) des Spielers in der Physik-/Positionskomponente"
     },
+    "PlayerSaveSlot": {
+      "address": "[GameMan]+AC0",
+      "type": "int32",
+      "description": "Aktiver Speicherplatz für die Rückgabe von Runen (GameMan.save_slot)"
+    },
     "PlayerRunes": {
       "address": "[[GameDataMan]+8]+6C",
       "type": "uint32",

@@ -18,6 +18,33 @@ namespace Chaos::Teleports
 		std::mutex g_lock;
 		Data       g_data;
 
+		std::string Validate(const nlohmann::json& a_json)
+		{
+			if (!a_json.is_object()) {
+				return "not an object";
+			}
+			if (a_json.contains("includeDlc") && !a_json["includeDlc"].is_boolean()) {
+				return "includeDlc must be a boolean";
+			}
+			if (a_json.contains("randomExclude") && !a_json["randomExclude"].is_array()) {
+				return "randomExclude must be an array";
+			}
+			if (const auto targets = a_json.find("bossTargets"); targets != a_json.end()) {
+				if (!targets->is_array()) {
+					return "bossTargets must be an array";
+				}
+				for (std::size_t i = 0; i < targets->size(); ++i) {
+					const auto& target = (*targets)[i];
+					if (!target.is_object() || !target.contains("name") || !target["name"].is_string() ||
+					    (target.contains("nameEn") && !target["nameEn"].is_string()) ||
+					    (target.contains("dlc") && !target["dlc"].is_boolean())) {
+						return std::format("bossTargets[{}] needs a string name, optional string nameEn and optional boolean dlc", i);
+					}
+				}
+			}
+			return {};
+		}
+
 		std::vector<Target> DefaultBosses()
 		{
 			return {
@@ -38,30 +65,33 @@ namespace Chaos::Teleports
 		Data        data;
 		std::string error;
 		const auto  json = JsonFile::Load(Paths::TeleportsFile(), error);
-		if (!json || !json->is_object()) {
-			logger::warn("teleports.json: {} - using the built-in list", error.empty() ? "not an object" : error);
+		if (json) {
+			error = Validate(*json);
+		}
+		if (!json || !error.empty()) {
+			logger::warn("teleports.json: {} - using the built-in list", error);
 			data.bosses = DefaultBosses();
 		} else {
 			data.includeDlc = json->value("includeDlc", false);
 			if (const auto it = json->find("randomExclude"); it != json->end() && it->is_array()) {
 				data.exclude.clear();
 				for (const auto& v : *it) {
-					if (const auto id = JsonFile::ParseNumber(v)) {
+					if (const auto id = JsonFile::ParseNumber(v); id && *id > 0 && *id <= UINT32_MAX) {
 						data.exclude.insert(static_cast<std::uint32_t>(*id));
 					}
 				}
 			}
 			if (const auto it = json->find("bossTargets"); it != json->end() && it->is_array()) {
 				for (const auto& v : *it) {
-					if (!v.is_object()) {
-						continue;
-					}
 					Target target;
 					target.name = v.value("name", "");
 					target.nameEn = v.value("nameEn", "");
 					target.dlc = v.value("dlc", false);
 					if (const auto id = v.find("graceId"); id != v.end()) {
-						target.graceId = static_cast<std::uint32_t>(JsonFile::ParseNumber(*id).value_or(0));
+						const auto number = JsonFile::ParseNumber(*id);
+						if (number && *number > 1000 && *number <= UINT32_MAX) {
+							target.graceId = static_cast<std::uint32_t>(*number);
+						}
 					}
 					if (target.graceId > 1000 && !target.name.empty()) {
 						data.bosses.push_back(std::move(target));

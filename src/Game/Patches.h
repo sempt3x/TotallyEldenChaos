@@ -10,8 +10,10 @@ namespace Chaos::Patches
 	[[nodiscard]] bool CodeAvailable(std::string_view a_name);
 	[[nodiscard]] bool ParamAvailable(std::string_view a_name);
 
-	bool Apply(std::string_view a_name, std::string& a_error);  // a code or a param patch
-	void Revert(std::string_view a_name);
+	// A temporary effect and a permanent toggle can independently request the same change.
+	enum class Owner { kToggle, kEffect };
+	bool Apply(std::string_view a_name, Owner a_owner, std::string& a_error);
+	void Revert(std::string_view a_name, Owner a_owner);
 	[[nodiscard]] bool IsApplied(std::string_view a_name);
 
 	// current value of a 16-bit field in a param table (e.g. what an item costs)

@@ -99,11 +99,18 @@ namespace Chaos::JsonFile
 
 	std::optional<std::int64_t> ParseNumber(const nlohmann::json& a_value, bool a_hexDefault)
 	{
+		if (a_value.is_number_unsigned() && a_value.get<std::uint64_t>() > INT64_MAX) {
+			return std::nullopt;
+		}
 		if (a_value.is_number_integer()) {
 			return a_value.get<std::int64_t>();
 		}
 		if (a_value.is_number()) {
-			return static_cast<std::int64_t>(a_value.get<double>());
+			const auto number = a_value.get<double>();
+			if (!std::isfinite(number) || std::trunc(number) != number || number < -0x1p63 || number >= 0x1p63) {
+				return std::nullopt;
+			}
+			return static_cast<std::int64_t>(number);
 		}
 		if (!a_value.is_string()) {
 			return std::nullopt;
@@ -128,7 +135,7 @@ namespace Chaos::JsonFile
 		}
 		std::int64_t value = 0;
 		const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value, base);
-		if (error != std::errc{} || end != text.data() + text.size()) {
+		if (error != std::errc{} || end != text.data() + text.size() || value < 0) {
 			return std::nullopt;
 		}
 		return negative ? -value : value;

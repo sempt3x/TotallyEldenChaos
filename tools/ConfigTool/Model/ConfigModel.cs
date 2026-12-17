@@ -63,7 +63,7 @@ namespace ChaosConfig.Model
 		public int Weight
 		{
 			get => Get(0);
-			set => Set(Math.Max(0, Math.Min(1000, value)));
+			set => Set(Math.Max(0, value));
 		}
 
 		public bool Enabled
@@ -522,6 +522,7 @@ namespace ChaosConfig.Model
 			_loading = true;
 			OnEffectWeightChanged();
 			_loading = false;
+			_loaded = Settings();
 			IsDirty = false;
 		}
 
@@ -576,65 +577,71 @@ namespace ChaosConfig.Model
 			return null;
 		}
 
-		/// <summary>Writes every setting whose value differs from the file, so untouched lines stay byte for byte.</summary>
-		public void Save(IniFile a_ini)
+		// Compare normalized model values with the values loaded into the editor. The
+		// file passed to Save may contain newer edits, different spelling or comments.
+		Dictionary<(string Section, string Key), string> _loaded;
+
+		Dictionary<(string Section, string Key), string> Settings()
 		{
-			var currentLanguage = a_ini.Get("General", "sLanguage");
-			if (currentLanguage == null ? Language != "auto" : ParseLanguage(currentLanguage) != Language) {
-				a_ini.Set("General", "sLanguage", Language);
-			}
-			WriteDouble(a_ini, "General", "fEffectInterval", EffectInterval);
-			WriteDouble(a_ini, "General", "fTimedDuration", TimedDuration);
-			WriteDouble(a_ini, "General", "fShortDuration", ShortDuration);
-			a_ini.Remove("General", "fDurationScale");  // version 0.1.0
-			WriteDouble(a_ini, "General", "fInstantDisplayTime", InstantDisplayTime);
-			WriteBool(a_ini, "General", "bStartEnabled", StartEnabled);
-			WriteBool(a_ini, "General", "bBackupSave", BackupSave);
-			WriteInt(a_ini, "General", "iBackupsToKeep", BackupsToKeep);
-			WriteBool(a_ini, "General", "bResetWarpToStart", ResetWarpToStart);
+			static string Flag(bool value) => value ? "true" : "false";
+			static string Number(double value) => value.ToString("0.0##", s_inv);
 
+			var values = new Dictionary<(string, string), string> {
+				[("General", "sLanguage")] = Language,
+				[("General", "fEffectInterval")] = Number(EffectInterval),
+				[("General", "fTimedDuration")] = Number(TimedDuration),
+				[("General", "fShortDuration")] = Number(ShortDuration),
+				[("General", "fInstantDisplayTime")] = Number(InstantDisplayTime),
+				[("General", "bStartEnabled")] = Flag(StartEnabled),
+				[("General", "bBackupSave")] = Flag(BackupSave),
+				[("General", "iBackupsToKeep")] = BackupsToKeep.ToString(s_inv),
+				[("General", "bResetWarpToStart")] = Flag(ResetWarpToStart),
+				[("Toggles", "bSpiritAshAnywhere")] = Flag(SpiritAshAnywhere),
+				[("Toggles", "bNoMimic")] = Flag(NoMimic),
+				[("Toggles", "bGiveSpiritBell")] = Flag(GiveSpiritBell),
+				[("Twitch", "bEnabled")] = Flag(TwitchEnabled),
+				[("Twitch", "sChannel")] = NormalizeChannel(Channel) ?? "",
+				[("Twitch", "bProportionalVoting")] = Flag(ProportionalVoting),
+				[("Twitch", "bRandomEffectOption")] = Flag(RandomEffectOption),
+				[("Twitch", "bAlternateVoteNumbers")] = Flag(AlternateVoteNumbers),
+				[("Twitch", "bChatMessages")] = Flag(ChatMessages),
+				[("Twitch", "bChatWinnerMessage")] = Flag(ChatWinnerMessage),
+				[("Twitch", "sClientId")] = ClientId.Trim(),
+				[("Twitch", "bOpenBrowserForLogin")] = Flag(OpenBrowserForLogin),
+				[("UI", "fScale")] = Number(Scale),
+				[("UI", "sFontFile")] = FontFile.Trim(),
+				[("UI", "bShowTimerBar")] = Flag(ShowTimerBar),
+				[("UI", "bShowEffectList")] = Flag(ShowEffectList),
+				[("UI", "bShowVotePanel")] = Flag(ShowVotePanel),
+				[("UI", "bShowEffectBanner")] = Flag(ShowEffectBanner),
+				[("UI", "sAccentColor")] = NormalizeColor(AccentColor) ?? DefaultAccent,
+			};
 			foreach (var slot in HotkeySlots) {
-				WriteHotkey(a_ini, s_hotkeys[slot].IniKey, GetHotkey(slot));
+				values[("Hotkeys", s_hotkeys[slot].IniKey)] = GetHotkey(slot);
 			}
-
-			WriteBool(a_ini, "Toggles", "bSpiritAshAnywhere", SpiritAshAnywhere);
-			WriteBool(a_ini, "Toggles", "bNoMimic", NoMimic);
-			WriteBool(a_ini, "Toggles", "bGiveSpiritBell", GiveSpiritBell);
-
-			WriteBool(a_ini, "Twitch", "bEnabled", TwitchEnabled);
-			WriteString(a_ini, "Twitch", "sChannel", NormalizeChannel(Channel) ?? "");
-			WriteBool(a_ini, "Twitch", "bProportionalVoting", ProportionalVoting);
-			WriteBool(a_ini, "Twitch", "bRandomEffectOption", RandomEffectOption);
-			WriteBool(a_ini, "Twitch", "bAlternateVoteNumbers", AlternateVoteNumbers);
-			WriteBool(a_ini, "Twitch", "bChatMessages", ChatMessages);
-			WriteBool(a_ini, "Twitch", "bChatWinnerMessage", ChatWinnerMessage);
-			WriteString(a_ini, "Twitch", "sClientId", ClientId.Trim());
-			WriteBool(a_ini, "Twitch", "bOpenBrowserForLogin", OpenBrowserForLogin);
-
-			WriteDouble(a_ini, "UI", "fScale", Scale);
-			WriteString(a_ini, "UI", "sFontFile", FontFile.Trim());
-			WriteBool(a_ini, "UI", "bShowTimerBar", ShowTimerBar);
-			WriteBool(a_ini, "UI", "bShowEffectList", ShowEffectList);
-			WriteBool(a_ini, "UI", "bShowVotePanel", ShowVotePanel);
-			WriteBool(a_ini, "UI", "bShowEffectBanner", ShowEffectBanner);
-			WriteString(a_ini, "UI", "sAccentColor", NormalizeColor(AccentColor) ?? DefaultAccent, StringComparison.OrdinalIgnoreCase);
-
 			foreach (var effect in AllEffects) {
 				var id = effect.Info.Id;
-				var current = a_ini.Get("Effects", id);
-				if (current == null || !TryParseInt(current, out var weight) || Math.Max(0, weight) != effect.Weight) {
-					a_ini.Set("Effects", id, effect.Weight.ToString(s_inv));
+				values[("Effects", id)] = effect.Weight.ToString(s_inv);
+				if (effect.Known) {
+					if (effect.Timed) {
+						values[("Durations", id)] = effect.HasOwnDuration ? Number(effect.Duration) : null;
+					}
+					values[("Cooldowns", id)] = effect.HasOwnCooldown ? Number(effect.Cooldown) : null;
 				}
-				// own durations / cooldowns only where they differ from the default, so the rest follows the General page
-				if (effect.HasOwnDuration) {
-					WriteDouble(a_ini, "Durations", id, effect.Duration);
+			}
+			return values;
+		}
+
+		public void Save(IniFile a_ini, bool a_writeAll = false)
+		{
+			foreach (var (key, value) in Settings()) {
+				if (!a_writeAll && _loaded.TryGetValue(key, out var original) && original == value) {
+					continue;
+				}
+				if (value == null) {
+					a_ini.Remove(key.Section, key.Key);
 				} else {
-					a_ini.Remove("Durations", id);
-				}
-				if (effect.HasOwnCooldown) {
-					WriteDouble(a_ini, "Cooldowns", id, effect.Cooldown);
-				} else if (effect.Known) {
-					a_ini.Remove("Cooldowns", id);
+					a_ini.Set(key.Section, key.Key, value);
 				}
 			}
 		}
@@ -670,7 +677,7 @@ namespace ChaosConfig.Model
 			}
 			// the DLL accepts "1,5" written by hand on a German system and reads the leading number ("30.0s" -> 30)
 			var match = Regex.Match(a_text.Trim().Replace(',', '.'), @"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?");
-			return match.Success && double.TryParse(match.Value, NumberStyles.Float, s_inv, out a_value);
+			return match.Success && double.TryParse(match.Value, NumberStyles.Float, s_inv, out a_value) && double.IsFinite(a_value);
 		}
 
 		static bool TryParseInt(string a_text, out int a_value)
@@ -691,48 +698,6 @@ namespace ChaosConfig.Model
 			case "0": case "false": case "no": case "off": case "nein": return false;
 			default: return null;
 			}
-		}
-
-		static void WriteDouble(IniFile a_ini, string a_section, string a_key, double a_value)
-		{
-			if (TryParseDouble(a_ini.Get(a_section, a_key), out var current) && Math.Abs(current - a_value) < 0.0005) {
-				return;
-			}
-			a_ini.Set(a_section, a_key, a_value.ToString("0.0##", s_inv));
-		}
-
-		static void WriteInt(IniFile a_ini, string a_section, string a_key, int a_value)
-		{
-			if (TryParseInt(a_ini.Get(a_section, a_key), out var current) && current == a_value) {
-				return;
-			}
-			a_ini.Set(a_section, a_key, a_value.ToString(s_inv));
-		}
-
-		static void WriteBool(IniFile a_ini, string a_section, string a_key, bool a_value)
-		{
-			if (ParseBool(a_ini.Get(a_section, a_key)) == a_value) {
-				return;
-			}
-			a_ini.Set(a_section, a_key, a_value ? "true" : "false");
-		}
-
-		static void WriteString(IniFile a_ini, string a_section, string a_key, string a_value, StringComparison a_comparison = StringComparison.Ordinal)
-		{
-			var current = a_ini.Get(a_section, a_key);
-			if (current != null && string.Equals(current, a_value, a_comparison)) {
-				return;
-			}
-			a_ini.Set(a_section, a_key, a_value);
-		}
-
-		static void WriteHotkey(IniFile a_ini, string a_key, string a_value)
-		{
-			var current = a_ini.Get("Hotkeys", a_key);
-			if (current != null && HotkeyText.TryParse(current, out var a) && HotkeyText.TryParse(a_value, out var b) && a.Equals(b)) {
-				return;  // same key, keep the user's spelling
-			}
-			a_ini.Set("Hotkeys", a_key, a_value);
 		}
 	}
 }

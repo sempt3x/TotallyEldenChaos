@@ -127,6 +127,8 @@ namespace Chaos
 	void AddMovementEffects(EffectList& a_list);
 	void AddItemEffects(EffectList& a_list);
 	void AddRuneEffects(EffectList& a_list);
+	// Retry a deferred escrow payout when its character is loaded, even while chaos is paused.
+	void RefundPendingRunes();
 	void AddEnemyEffects(EffectList& a_list);
 	void AddStatEffects(EffectList& a_list);
 	void AddWorldEffects(EffectList& a_list);
@@ -157,6 +159,7 @@ namespace Chaos
 		inline constexpr auto kPosY = "PlayerPosY"sv;
 		inline constexpr auto kPosZ = "PlayerPosZ"sv;
 		inline constexpr auto kRunes = "PlayerRunes"sv;
+		inline constexpr auto kSaveSlot = "PlayerSaveSlot"sv;
 		inline constexpr auto kSoulLevel = "PlayerSoulLevel"sv;
 		inline constexpr auto kChrFlags = "PlayerChrFlags"sv;
 		inline constexpr auto kChrFlags2 = "PlayerChrFlags2"sv;

@@ -143,8 +143,12 @@ get in each other's way (e.g. *Slow Motion* and *Turbo*) never run together.
 
 - At every start the mod copies your save to `%APPDATA%\EldenRing\<ID>\TotallyEldenChaos-Backups` and keeps the 10 newest
   copies by default. Change the limit with `iBackupsToKeep` or turn backups off under *General* (`bBackupSave = false`).
-- Only a complete copy triggers cleanup. To keep a snapshot permanently, rename its folder to something like
+- The mod backs up `ER0000.sl2` and `ER0000.co2`. An empty file cancels the backup. Cleanup only considers snapshots
+  whose save files are also present in the new copy. To keep a snapshot permanently, rename its folder to something like
   `Before DLC`. Cleanup considers only folders named `YYYY-MM-DD_HH-MM-SS` containing only save files.
+- *Runes in Escrow* pays back the original save slot. If you switch characters, return to that slot before closing
+  the game. Pending refunds are held in memory for the current session only. The effect requires the
+  `PlayerSaveSlot` entry in the supplied `offsets.json`.
 - **Restoring:** close the game and copy the files from the backup folder you want back to `%APPDATA%\EldenRing\<ID>`.
   Steam Cloud may offer the newer save afterwards; keep the local one.
 - Lost runes, level changes and received items are saved by the game like everything else. Use a separate character if
@@ -216,6 +220,7 @@ docs/images/            Images for this README
   [Totally Skyrim Chaos](https://github.com/sempt3x/TotallySkyrimChaos).
 - **Game data:** patterns, pointers and params are based on the community's Cheat Engine tables, in particular by
   **The Grand Archives** and **Hexinton**. The tables themselves are not included.
+- The save slot field follows the [GameMan layout in the eldenring crate](https://docs.rs/eldenring/latest/src/eldenring/cs/game_man.rs.html#83).
 - **Libraries:** [Dear ImGui](https://github.com/ocornut/imgui), [MinHook](https://github.com/TsudaKageyu/minhook),
   [nlohmann/json](https://github.com/nlohmann/json) and [spdlog](https://github.com/gabime/spdlog).
 - **Fonts:** [Cinzel](https://github.com/NDISCOVER/Cinzel) and
@@ -372,9 +377,13 @@ gegenseitig stören würden (z. B. *Zeitlupe* und *Turbo*), laufen nie zusammen.
 - Bei jedem Start kopiert die Mod deinen Spielstand nach `%APPDATA%\EldenRing\<ID>\TotallyEldenChaos-Backups` und behält
   standardmäßig die 10 neuesten Kopien. Mit `iBackupsToKeep` änderst du die Anzahl. Unter *Allgemein* kannst du die
   Sicherung abschalten (`bBackupSave = false`).
-- Erst nach einer vollständigen Kopie räumt die Mod ältere Sicherungen auf. Um eine Kopie dauerhaft zu behalten,
+- Die Mod sichert `ER0000.sl2` und `ER0000.co2`. Ist eine Datei leer, bricht sie die Sicherung ab. Beim Aufräumen
+  bleiben Kopien erhalten, die eine in der neuen Sicherung fehlende Datei enthalten. Um eine Kopie dauerhaft zu behalten,
   benenne ihren Ordner z. B. in `Vor dem DLC` um. Die Mod berücksichtigt nur Ordner im Format
   `JJJJ-MM-TT_HH-MM-SS`, die ausschließlich Spielstandsdateien enthalten.
+- *Runen auf Treuhand* zahlt die Runen an den ursprünglichen Speicherplatz zurück. Wenn du die Figur wechselst,
+  lade diesen Speicherplatz vor dem Schließen des Spiels erneut. Offene Rückzahlungen bleiben nur für die laufende
+  Spielsitzung im Arbeitsspeicher. Der Effekt braucht den Eintrag `PlayerSaveSlot` aus der mitgelieferten `offsets.json`.
 - **Wiederherstellen:** Spiel schließen und die Dateien aus dem gewünschten Sicherungsordner zurück nach
   `%APPDATA%\EldenRing\<ID>` kopieren. Bietet die Steam Cloud danach den neueren Stand an, behalte den lokalen.
 - Verlorene Runen, geänderte Stufen und erhaltene Gegenstände speichert das Spiel wie alles andere. Nimm einen eigenen
