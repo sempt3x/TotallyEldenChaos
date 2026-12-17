@@ -59,6 +59,7 @@ there is a `TotallyEldenChaos.log` in the mod folder, the DLL was loaded and the
 | **Insert** | Twitch: sign in again / switch account (only with chat messages) |
 | **Ctrl+F8** | Toggle: spirit ashes can be summoned anywhere |
 | **Ctrl+F9** | Toggle: block the Mimic Tear (greyed out, as a challenge) |
+| **Ctrl+F10** | Switch the chaos UI between the game and [OBS only](#streamer-mode-in-obs) for this session |
 
 All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g. `sToggle = F7`.
 
@@ -73,7 +74,7 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 | Toggles | Permanent changes: spirit ashes anywhere, give the Spirit Calling Bell, block the Mimic Tear |
 | Keys | Click a key and press the new one |
 | Twitch | Channel, voting mode, chat messages, **"Sign in with Twitch"**, own Client ID |
-| Display | Size, timer bar, effect list, banner, vote panel, font, colour |
+| Display | Streamer mode, size, timer bar, effect list, banner, vote panel, font, colour |
 
 | ![Config tool: General page](docs/images/config-general.png) | ![Config tool: Effects page](docs/images/config-effects.png) |
 |---|---|
@@ -95,7 +96,8 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 4. When the timer at the top runs out, the winner starts and a new vote begins.
 
 > [!IMPORTANT]
-> **Streaming with OBS Studio?** The vote panel, timer bar and effect list are part of the mod's overlay.
+> **Streaming with OBS Studio?** For a surprise vote, use [streamer mode](#streamer-mode-in-obs).
+> To show the in-game overlay to both you and your viewers, follow these steps.
 > In OBS, open the properties of your [**Game Capture**](https://obsproject.com/kb/game-capture-source) source,
 > choose **Capture specific window** and select `eldenring.exe`. Enable **Capture third-party overlays (such as Steam)**.
 > This option is off by default and unavailable in **Window Capture**. Check the OBS preview before going live.
@@ -115,6 +117,23 @@ on chat messages in the config tool, click **"Sign in with Twitch"** and confirm
 should write. You never type a password or token into the mod. The login is stored encrypted for your Windows user in
 `%LOCALAPPDATA%\TotallyEldenChaos\TwitchLogin.dat`. If it has expired, the mod opens the browser again at the next start.
 To use your own Twitch application, enter its Client ID at `sClientId`.
+
+### Streamer mode in OBS
+
+Keep the vote, timer, effects and optional banner off your game screen while everyone watching the stream sees them.
+Elden Ring's own interface stays visible. Voting also works while you switch modes.
+
+1. In OBS, add a [Browser source](https://obsproject.com/kb/browser-source) **above** your game capture.
+   Check **Local file** and choose `TotallyEldenChaos/OBS.html` in the installed mod folder.
+2. Set the browser width and height to the game resolution (e.g. 1920 × 1080) and line it up with the game in the scene.
+3. In the config tool, enable **Display → Streamer mode**, save and start the game. Load a character and check the OBS preview.
+   During play, press **Ctrl+F10** to switch modes without restarting or interrupting the vote.
+
+The browser source goes transparent when the mode is off, on loading screens and shortly after you exit.
+You can leave it in your scene. Only the regular in-game overlay needs **Capture third-party overlays**.
+The source uses the bundled fonts and reads `OBS-state.json` from the same folder. The mod needs write access there.
+The INI defaults are `bStreamerMode = false` under `[UI]` and `sStreamerMode = Ctrl+F10` under `[Hotkeys]`.
+If you also read chat, turn off the optional chat messages to avoid seeing the choices and winner there.
 
 ### Effects (71)
 
@@ -203,12 +222,13 @@ src/
   main.cpp              Entry point of the DLL, startup
   Controller.*          Timer, weighted random pick, vote rounds, hotkeys, pause
   HUD.* / Overlay.*     In-game display (Dear ImGui) and the DirectX 12 hook
+  StreamOverlay.*       Live display data for the local OBS browser source
   Config.* / Hotkey.*   INI and key names
   CrashLog.*            Crash report in the log
   Game/                 Memory access, pattern search, game functions, teleports, save backup
   Effects/              The effects, grouped by topic
   Twitch/               Chat, voting and login
-data/TotallyEldenChaos/ INI, offsets.json, teleports.json, fonts
+data/TotallyEldenChaos/ INI, offsets.json, teleports.json, OBS.html, fonts
 tools/ConfigTool/       Config tool (C#, WPF, .NET 10)
 docs/images/            Images for this README
 ```
@@ -290,6 +310,7 @@ Liegt im Mod-Ordner eine `TotallyEldenChaos.log`, wurde die DLL geladen, und im 
 | **Einfg** | Twitch: neu anmelden / Konto wechseln (nur mit Chatnachrichten) |
 | **Strg+F8** | Schalter: Geisterasche überall beschwörbar |
 | **Strg+F9** | Schalter: Mimic-Träne sperren (ausgegraut, als Herausforderung) |
+| **Strg+F10** | Für diese Spielsitzung zwischen der Chaos-UI im Spiel und [nur in OBS](#streamer-modus-in-obs) wechseln |
 
 Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern, z. B. `sToggle = F7`.
 
@@ -304,7 +325,7 @@ Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern
 | Schalter | Dauerhafte Änderungen: Geisterasche überall, Geisterglocke geben, Mimic-Träne sperren |
 | Tasten | Taste anklicken und die neue drücken |
 | Twitch | Kanal, Abstimmungsart, Chatnachrichten, **„Mit Twitch anmelden“**, eigene Client-ID |
-| Anzeige | Größe, Timer-Leiste, Effektliste, Banner, Abstimmungsfeld, Schrift, Farbe |
+| Anzeige | Streamer-Modus, Größe, Timer-Leiste, Effektliste, Banner, Abstimmungsfeld, Schrift, Farbe |
 
 Bilder des Tools findest du [im englischen Teil](#settings-config-tool).
 
@@ -324,7 +345,8 @@ festlegen: im Tool unter *Allgemein → Sprache* oder in der INI mit `sLanguage 
 4. Läuft der Timer oben ab, startet der Gewinner und eine neue Abstimmung beginnt.
 
 > [!IMPORTANT]
-> **Du streamst mit OBS Studio?** Abstimmungsfeld, Timer-Leiste und Effektliste gehören zum Overlay der Mod.
+> **Du streamst mit OBS Studio?** Wenn du dich überraschen lassen willst, nutze den [Streamer-Modus](#streamer-modus-in-obs).
+> Damit du und deine Zuschauer die UI im Spiel sehen, richte die Spielaufnahme wie folgt ein.
 > Öffne in OBS die Eigenschaften der [**Spielaufnahme**](https://obsproject.com/kb/game-capture-source),
 > wähle **Bestimmtes Fenster erfassen** und dann `eldenring.exe`. Aktiviere **Drittanbieter-Overlays aufnehmen (z. B. Steam)**.
 > Diese Option ist standardmäßig aus. Bei der **Fensteraufnahme** gibt es sie nicht.
@@ -345,6 +367,23 @@ mit dem Konto, das schreiben soll. Du gibst nie ein Passwort oder einen Token in
 verschlüsselt für deinen Windows-Benutzer in `%LOCALAPPDATA%\TotallyEldenChaos\TwitchLogin.dat`. Ist sie abgelaufen,
 öffnet die Mod beim nächsten Start wieder den Browser. Für eine eigene Twitch-Anwendung trägst du deren Client-ID bei
 `sClientId` ein.
+
+### Streamer-Modus in OBS
+
+Im Stream sehen alle Zuschauer die Abstimmung, die Timer-Leiste, die Effekte und das optionale Banner. Im Spiel bleibt die Chaos-UI ausgeblendet.
+Die normale Oberfläche von Elden Ring bleibt für dich sichtbar. Laufende Abstimmungen bleiben beim Umschalten erhalten.
+
+1. Füge in OBS **über der Spielaufnahme** eine [Browserquelle](https://obsproject.com/kb/browser-source) hinzu.
+   Aktiviere **Lokale Datei** und wähle `TotallyEldenChaos/OBS.html` im installierten Mod-Ordner.
+2. Stelle Breite und Höhe auf die Spielauflösung ein (z. B. 1920 × 1080) und lege die Quelle in der Szene genau über das Spielbild.
+3. Aktiviere im Konfig-Tool **Anzeige → Streamer-Modus**, speichere und starte das Spiel. Lade einen Charakter und prüfe die
+   OBS-Vorschau. Mit **Strg+F10** kannst du während des Spielens jederzeit umschalten.
+
+Bei ausgeschaltetem Modus, auf Ladebildschirmen und kurz nach Spielende wird die Browserquelle transparent.
+Du kannst sie in der Szene lassen. **Drittanbieter-Overlays aufnehmen** brauchst du nur für die normale Anzeige im Spiel.
+Die Quelle nutzt die mitgelieferten Schriften und liest `OBS-state.json` aus demselben Ordner. Dafür braucht die Mod dort
+Schreibzugriff. In der INI sind `bStreamerMode = false` unter `[UI]` und `sStreamerMode = Ctrl+F10` unter `[Hotkeys]` voreingestellt.
+Wenn du den Chat mitliest, schalte die optionalen Chatnachrichten aus, damit die Mod dort keine Optionen oder Gewinner verrät.
 
 ### Effekte (71)
 

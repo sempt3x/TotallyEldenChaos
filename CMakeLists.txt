@@ -124,6 +124,7 @@ add_executable(ChaosTests EXCLUDE_FROM_ALL
 	src/Game/Teleports.cpp
 	src/Hotkey.cpp
 	src/Rng.cpp
+	src/StreamOverlay.cpp
 	src/Game/SaveBackup.cpp
 	src/Twitch/VoteBox.cpp
 )

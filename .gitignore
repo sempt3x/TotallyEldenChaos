@@ -1,5 +1,7 @@
 build/
 dist/
+OBS-state.json
+OBS-state.json.tmp
 .vs/
 .idea/
 cmake-build-*/

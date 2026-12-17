@@ -8,6 +8,7 @@
 #include "Lang.h"
 #include "Paths.h"
 #include "Rng.h"
+#include "StreamOverlay.h"
 #include "Twitch/TwitchAuth.h"
 #include "Twitch/TwitchChat.h"
 #include "Twitch/VoteBox.h"
@@ -103,6 +104,7 @@ namespace Chaos
 			}
 		}
 		_enabled = config.startEnabled;
+		_streamerMode = config.streamerMode;
 		_wantSpiritAsh = config.spiritAshAnywhere;
 		_wantNoMimic = config.noMimic;
 		logger::info("{} effects registered, {} enabled, {} unavailable in this game version", _effects.size(), enabled, unavailable);
@@ -127,6 +129,7 @@ namespace Chaos
 
 	void Controller::Start()
 	{
+		std::thread([this] { RunStream(); }).detach();
 		_thread = std::thread([this] { Run(); });
 		_thread.detach();  // ends with the process; nothing to clean up in memory that dies with it
 	}
@@ -145,6 +148,39 @@ namespace Chaos
 				Update(delta);
 			} catch (const std::exception& e) {
 				logger::error("Controller update failed: {}", e.what());
+			}
+		}
+	}
+
+	// Sleep while the browser source is off. Never wait for file I/O on the game or controller thread.
+	void Controller::RunStream()
+	{
+		::SetThreadDescription(::GetCurrentThread(), L"TotallyEldenChaos OBS");
+		bool live = false;
+		int failures = 0;
+		for (;;) {
+			HUDSnapshot frame;
+			{
+				std::unique_lock lock(_snapshotLock);
+				const auto changed = [&] { return _snapshot.InStream() != live; };
+				if (live) {
+					_streamChanged.wait_for(lock, 200ms, changed);
+				} else {
+					_streamChanged.wait(lock, changed);
+				}
+				live = _snapshot.InStream();
+				if (live) {
+					frame = _snapshot;
+				}
+			}
+
+			// Publish one blank frame on disable or loading. Old frames also expire in OBS on exit.
+			if (StreamOverlay::Write(Paths::ModDir(), frame, Config::Get())) {
+				failures = 0;
+			} else if (++failures == 5) {
+				logger::error("OBS: cannot update OBS-state.json in the mod folder");
+				Toast("OBS", std::string(Tr("OBS-state.json konnte nicht geschrieben werden. Prüfe den Mod-Ordner.",
+					"Could not write OBS-state.json. Check the mod folder.")), true);
 			}
 		}
 	}
@@ -258,6 +294,9 @@ namespace Chaos
 		}
 		a_triggerNow = pressed(config.hotkeyNext, kNext);
 		a_triggerTest = pressed(config.hotkeyTest, kTest);
+		if (pressed(config.hotkeyStreamerMode, kStreamerMode)) {
+			ToggleStreamerMode();
+		}
 		if (pressed(config.hotkeyLogin, kLogin)) {
 			if (config.ChatMessagesEnabled() && !config.clientId.empty()) {
 				TwitchAuth::Get().RequestRelogin();
@@ -274,6 +313,12 @@ namespace Chaos
 			_wantNoMimic = !_wantNoMimic;
 			SetToggle(_noMimicOn, _wantNoMimic, { "NoMimic" }, "Keine Mimic-Träne", "No Mimic Tear", true);
 		}
+	}
+
+	void Controller::ToggleStreamerMode()
+	{
+		_streamerMode = !_streamerMode;
+		logger::info("HUD: {}", _streamerMode ? "OBS only" : "in game");
 	}
 
 	// ---------------------------------------------------------------------
@@ -752,12 +797,15 @@ namespace Chaos
 		const auto& config = Config::Get();
 
 		HUDSnapshot snapshot;
+		snapshot.streamerMode = _streamerMode;
+		snapshot.published = std::chrono::system_clock::now();
 		snapshot.visible = a_visible;
 		snapshot.chaosEnabled = _enabled;
 		snapshot.gamePaused = a_timerPaused;
 		snapshot.progress = std::clamp(_timer / std::max(1.0f, config.effectInterval), 0.0f, 1.0f);
 		snapshot.triggerCount = _triggerCount;
 		if (_lastEffect) {
+			snapshot.triggerAge = std::chrono::duration<float>(std::chrono::steady_clock::now() - _lastStart.at(_lastEffect)).count();
 			snapshot.lastEffect = _lastEffect->Name();
 			snapshot.lastEffectDescription = _lastEffect->Description();
 		}
@@ -801,7 +849,7 @@ namespace Chaos
 				break;
 			}
 
-			if (config.ChatMessagesEnabled()) {
+			if (!_streamerMode && config.ChatMessagesEnabled()) {
 				const auto auth = TwitchAuth::Get().GetStatus();
 				const auto key = config.hotkeyLogin.IsBound() ? std::format("[{}]", config.hotkeyLogin.DisplayName(IsEnglish())) :
 				                                                std::string(Tr("die Login-Taste", "the login key"));
@@ -840,7 +888,14 @@ namespace Chaos
 			snapshot.toast = _toast;
 		}
 
-		std::lock_guard lock(_snapshotLock);
-		_snapshot = std::move(snapshot);
+		bool changed;
+		{
+			std::lock_guard lock(_snapshotLock);
+			changed = _snapshot.InStream() != snapshot.InStream();
+			_snapshot = std::move(snapshot);
+		}
+		if (changed) {
+			_streamChanged.notify_one();
+		}
 	}
 }

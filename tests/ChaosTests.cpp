@@ -14,6 +14,7 @@ namespace Chaos { void TestController(); }
 namespace Chaos::Paths
 {
 	const fs::path testRoot = fs::temp_directory_path() / std::format("ChaosTests-{}", ::GetCurrentProcessId());
+	const fs::path& ModDir() { return testRoot; }
 	fs::path IniFile() { return testRoot / "test.ini"; }
 	fs::path OffsetsFile() { return testRoot / "offsets.json"; }
 	fs::path TeleportsFile() { return testRoot / "teleports.json"; }
@@ -35,9 +36,12 @@ namespace
 	{
 		std::ofstream(Chaos::Paths::IniFile()) <<
 			"[General]\niBackupsToKeep = 08\nfEffectInterval = inf\nfShortDuration = 3,5\n"
-			"[Effects]\nexample = 0x10\n[UI]\nsFontFile = ; empty value\n";
+			"[Effects]\nexample = 0x10\n[UI]\nsFontFile = ; empty value\nbStreamerMode = true\n"
+			"[Hotkeys]\nsStreamerMode = Shift+F6\n";
 		Chaos::Config config;
+		Check(!config.streamerMode && config.hotkeyStreamerMode.DisplayName(true) == "Ctrl+F10", "Streamer defaults changed");
 		config.Load();
+		Check(config.streamerMode && config.hotkeyStreamerMode.DisplayName(true) == "Shift+F6", "Failed to parse streamer settings");
 		Check(config.backupsToKeep == 8, "Leading zero changed the backup limit");
 		Check(config.effectInterval == 30.0f, "Infinite interval accepted");
 		Check(config.shortDuration == 3.5f, "Decimal comma rejected");

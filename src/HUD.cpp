@@ -351,12 +351,20 @@ namespace Chaos
 		const auto& config = Config::Get();
 		const float scale = (a_height / 1080.0f) * config.uiScale;
 
-		// messages are shown on the title screen too (e.g. problems with offsets.json)
-		DrawToast(a_drawList, a_snapshot, a_width, a_height, scale, a_delta);
+		// Keep warnings (e.g. missing offsets) available to the player in both modes.
+		if (!a_snapshot.streamerMode || a_snapshot.toast.warning) {
+			DrawToast(a_drawList, a_snapshot, a_width, a_height, scale, a_delta);
+		} else {
+			_toastSerial = a_snapshot.toast.serial;
+			_toastAge = 1000.0f;
+		}
 
-		if (!a_snapshot.visible) {
+		if (!a_snapshot.InGame()) {
 			_visuals.clear();
 			_bannerAge = 1000.0f;
+			_flash = 0.0f;
+			_voteRound = 0;
+			_lastTrigger = a_snapshot.triggerCount;
 			return;
 		}
 

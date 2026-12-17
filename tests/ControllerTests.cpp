@@ -6,11 +6,13 @@
 #include "Game/Patches.h"
 #include "Game/Teleports.h"
 #include "Paths.h"
+#include "StreamOverlay.h"
 #include "Twitch/TwitchAuth.h"
 #include "Twitch/TwitchChat.h"
 #include "Twitch/VoteBox.h"
 
 #include <fstream>
+#include <nlohmann/json.hpp>
 
 namespace Chaos
 {
@@ -247,6 +249,42 @@ namespace Chaos
 		Check(c._vote.options.size() == 2, "Duplicate vote options");
 		VoteBox::Get().Submit("one", "2");
 		VoteBox::Get().Submit("two", "2");
+		c.Publish(true, false);
+		auto frame = c.GetSnapshot();
+		Check(frame.InGame() && !frame.InStream(), "Default HUD routing");
+		const auto round = frame.vote.round;
+		c.ToggleStreamerMode();
+		c.Publish(true, false);
+		frame = c.GetSnapshot();
+		Check(!frame.InGame() && frame.InStream() && frame.vote.round == round && !config.streamerMode, "Toggle reset round or changed config");
+		const auto output = Paths::ModDir() / "OBS-state.json";
+		const auto read = [&] {
+			Check(StreamOverlay::Write(Paths::ModDir(), frame, config), "Cannot publish OBS data");
+			return nlohmann::json::parse(std::ifstream(output));
+		};
+		frame.vote.authText = frame.toast.text = frame.vote.channel = "private-test-value";
+		frame.entries.push_back({ 11, "Test", true, 12, 6 });
+		frame.lastEffect = "Test";
+		frame.triggerAge = 0.1f;
+		config.showEffectBanner = true;
+		auto data = read();
+		Check(data.at("visible") && data.at("vote").at("total") == 2 &&
+			data.at("vote").at("options").at(1).at("votes") == 2, "Wrong OBS tally");
+		Check(!data.dump().contains("private-test-value") && data.at("entries").back().at("remaining") == 6 &&
+			data.at("banner").at("name") == "Test" && data.contains("progress"), "Wrong or private OBS data");
+		config.showTimerBar = config.showVotePanel = config.showEffectList = false;
+		frame.triggerAge = 10.0f;
+		data = read();
+		Check(!data.contains("progress") && !data.contains("vote") && data.at("entries").empty() && !data.contains("banner"),
+			"Hidden widgets or expired banner in OBS");
+		config.showTimerBar = config.showVotePanel = config.showEffectList = true;
+		c.Publish(false, true);
+		frame = c.GetSnapshot();
+		Check(!frame.InGame() && !frame.InStream() && read().at("visible") == false, "Loading screen leaked HUD");
+		c.ToggleStreamerMode();
+		c.Publish(true, false);
+		frame = c.GetSnapshot();
+		Check(frame.InGame() && read() == nlohmann::json{ { "visible", false } }, "OBS did not clear on toggle");
 		c.FinishVoteRound();
 		Check(messages.size() >= 2 && messages[1].contains("2 of 2 votes"), "Missing votes for the random option");
 	}

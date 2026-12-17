@@ -49,12 +49,15 @@ namespace Chaos
 			kReset,
 			kSpiritAsh,
 			kNoMimic,
+			kStreamerMode,
 			kHotkeyCount
 		};
 
 		Controller() = default;
 
 		void Run();
+		void RunStream();
+		void ToggleStreamerMode();
 		void Update(float a_delta);
 		void HandleHotkeys(bool& a_triggerNow, bool& a_triggerTest, bool& a_reset);
 		void TickActive(float a_delta);
@@ -92,6 +95,7 @@ namespace Chaos
 		std::unordered_map<const Effect*, std::chrono::steady_clock::time_point> _lastStart;
 		float                                                               _timer{ 0.0f };
 		bool                                                                _enabled{ true };
+		bool                                                                _streamerMode{ false };
 		bool                                                                _lastInWorld{ false };
 		bool                                                                _togglesApplied{ false };
 		bool                                                                _spiritAshOn{ false };
@@ -114,6 +118,7 @@ namespace Chaos
 		std::atomic<void*> _window{ nullptr };
 		std::thread        _thread;
 		std::mutex         _snapshotLock;
+		std::condition_variable _streamChanged;
 		HUDSnapshot        _snapshot;
 		std::mutex         _toastLock;
 		HUDToast           _toast;

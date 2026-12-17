@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -63,6 +64,9 @@ namespace Chaos
 
 	struct HUDSnapshot
 	{
+		bool                  streamerMode{ false };
+		std::chrono::system_clock::time_point published{};
+		float                 triggerAge{ 0.0f };
 		bool                  visible{ false };       // the player character is loaded (no title / loading screen)
 		bool                  chaosEnabled{ true };   // the pause hotkey toggles this
 		bool                  gamePaused{ false };    // timer stands still (player dead)
@@ -73,5 +77,8 @@ namespace Chaos
 		std::vector<HUDEntry> entries;                // newest first
 		HUDVote               vote;
 		HUDToast              toast;
+
+		[[nodiscard]] bool InGame() const { return visible && !streamerMode; }
+		[[nodiscard]] bool InStream() const { return visible && streamerMode; }
 	};
 }

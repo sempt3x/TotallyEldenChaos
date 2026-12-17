@@ -184,6 +184,7 @@ namespace Chaos
 				                 key == "sreset"             ? &hotkeyReset :
 				                 key == "sspiritashanywhere" ? &hotkeySpiritAsh :
 				                 key == "snomimic"           ? &hotkeyNoMimic :
+				                 key == "sstreamermode"      ? &hotkeyStreamerMode :
 				                                               nullptr;
 				if (target) {
 					if (const auto hotkey = Hotkey::Parse(value)) {
@@ -223,7 +224,9 @@ namespace Chaos
 					}
 				}
 			} else if (section == "ui") {
-				if (key == "fscale") {
+				if (key == "bstreamermode") {
+					streamerMode = ParseBool(value).value_or(streamerMode);
+				} else if (key == "fscale") {
 					uiScale = std::clamp(ParseFloat(value).value_or(uiScale), 0.25f, 4.0f);
 				} else if (key == "sfontfile") {
 					fontFile = value;
@@ -266,9 +269,9 @@ namespace Chaos
 
 		logger::info("Config loaded: interval {}s, normal effects {}s, short effects {}s, {} weight / {} cooldown / {} duration overrides",
 			effectInterval, timedDuration, shortDuration, effectWeights.size(), effectCooldowns.size(), effectDurations.size());
-		logger::info("Hotkeys: pause [{}], next [{}], test [{}], Twitch login [{}], reset [{}], spirit ashes [{}], no mimic [{}]",
+		logger::info("Hotkeys: pause [{}], next [{}], test [{}], Twitch login [{}], reset [{}], spirit ashes [{}], no mimic [{}], streamer mode [{}]",
 			hotkeyToggle.DisplayName(), hotkeyNext.DisplayName(), hotkeyTest.DisplayName(), hotkeyLogin.DisplayName(),
-			hotkeyReset.DisplayName(), hotkeySpiritAsh.DisplayName(), hotkeyNoMimic.DisplayName());
+			hotkeyReset.DisplayName(), hotkeySpiritAsh.DisplayName(), hotkeyNoMimic.DisplayName(), hotkeyStreamerMode.DisplayName());
 		if (VotingEnabled()) {
 			logger::info("Twitch voting: channel #{}, {} voting{}{}", twitchChannel,
 				proportionalVoting ? "proportional" : "majority",

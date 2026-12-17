@@ -223,7 +223,7 @@ namespace ChaosConfig.Model
 
 		// ---------------- [Hotkeys]
 
-		public static readonly string[] HotkeySlots = { "Toggle", "Next", "Test", "Reset", "Login", "SpiritAsh", "NoMimic" };
+		public static readonly string[] HotkeySlots = { "Toggle", "Next", "Test", "Reset", "Login", "SpiritAsh", "NoMimic", "StreamerMode" };
 
 		static readonly Dictionary<string, (string IniKey, string Default)> s_hotkeys = new Dictionary<string, (string, string)> {
 			["Toggle"] = ("sToggle", "Ende"),
@@ -233,6 +233,7 @@ namespace ChaosConfig.Model
 			["Login"] = ("sTwitchLogin", "Einfg"),
 			["SpiritAsh"] = ("sSpiritAshAnywhere", "Strg+F8"),
 			["NoMimic"] = ("sNoMimic", "Strg+F9"),
+			["StreamerMode"] = ("sStreamerMode", "Strg+F10"),
 		};
 
 		public string HotkeyToggle { get => Get("Ende"); set => Set(value ?? ""); }
@@ -242,6 +243,7 @@ namespace ChaosConfig.Model
 		public string HotkeyLogin { get => Get("Einfg"); set => Set(value ?? ""); }
 		public string HotkeySpiritAsh { get => Get("Strg+F8"); set => Set(value ?? ""); }
 		public string HotkeyNoMimic { get => Get("Strg+F9"); set => Set(value ?? ""); }
+		public string HotkeyStreamerMode { get => Get("Strg+F10"); set => Set(value ?? ""); }
 
 		public string HotkeyToggleText => HotkeyDisplay("Toggle");
 		public string HotkeyNextText => HotkeyDisplay("Next");
@@ -250,6 +252,7 @@ namespace ChaosConfig.Model
 		public string HotkeyLoginText => HotkeyDisplay("Login");
 		public string HotkeySpiritAshText => HotkeyDisplay("SpiritAsh");
 		public string HotkeyNoMimicText => HotkeyDisplay("NoMimic");
+		public string HotkeyStreamerModeText => HotkeyDisplay("StreamerMode");
 
 		/// <summary>Slot that waits for a key press ("Toggle", "Next", ...), or null.</summary>
 		public string CapturingSlot { get => Get<string>(null); set => Set(value); }
@@ -305,6 +308,7 @@ namespace ChaosConfig.Model
 
 		// ---------------- [UI]
 
+		public bool StreamerMode { get => Get(false); set => Set(value); }
 		public double Scale { get => Get(1.0); set => Set(Math.Max(0.25, Math.Min(4.0, value))); }
 		public string FontFile { get => Get(""); set => Set(value ?? ""); }  // empty = the mod's own fonts
 		public bool ShowTimerBar { get => Get(true); set => Set(value); }
@@ -392,6 +396,7 @@ namespace ChaosConfig.Model
 			case nameof(HotkeyLogin):
 			case nameof(HotkeySpiritAsh):
 			case nameof(HotkeyNoMimic):
+				case nameof(HotkeyStreamerMode):
 			case nameof(CapturingSlot):
 				foreach (var slot in HotkeySlots) {
 					Raise("Hotkey" + slot + "Text");
@@ -501,7 +506,8 @@ namespace ChaosConfig.Model
 				ClientId = a_ini.Get("Twitch", "sClientId") ?? "";
 				OpenBrowserForLogin = ReadBool(a_ini, "Twitch", "bOpenBrowserForLogin", true);
 
-				Scale = ReadDouble(a_ini, "UI", "fScale", 1.0);
+			StreamerMode = ReadBool(a_ini, "UI", "bStreamerMode", false);
+			Scale = ReadDouble(a_ini, "UI", "fScale", 1.0);
 				FontFile = a_ini.Get("UI", "sFontFile") ?? "";
 				ShowTimerBar = ReadBool(a_ini, "UI", "bShowTimerBar", true);
 				ShowEffectList = ReadBool(a_ini, "UI", "bShowEffectList", true);
@@ -608,6 +614,7 @@ namespace ChaosConfig.Model
 				[("Twitch", "bChatWinnerMessage")] = Flag(ChatWinnerMessage),
 				[("Twitch", "sClientId")] = ClientId.Trim(),
 				[("Twitch", "bOpenBrowserForLogin")] = Flag(OpenBrowserForLogin),
+				[("UI", "bStreamerMode")] = Flag(StreamerMode),
 				[("UI", "fScale")] = Number(Scale),
 				[("UI", "sFontFile")] = FontFile.Trim(),
 				[("UI", "bShowTimerBar")] = Flag(ShowTimerBar),

@@ -28,6 +28,7 @@ namespace Chaos
 		Hotkey hotkeyReset{ 0x23, true };                 // Strg+Ende: stop everything, reset cooldowns (and warp)
 		Hotkey hotkeySpiritAsh{ 0x77, true };             // Strg+F8: toggle "spirit ashes anywhere"
 		Hotkey hotkeyNoMimic{ 0x78, true };               // Strg+F9: toggle "no Mimic Tear"
+		Hotkey hotkeyStreamerMode{ 0x79, true };          // Strg+F10: switch the HUD between game and OBS
 
 		// [Twitch]
 		bool        twitchEnabled{ true };
@@ -44,6 +45,7 @@ namespace Chaos
 		[[nodiscard]] bool ChatMessagesEnabled() const { return VotingEnabled() && chatMessages; }
 
 		// [UI]
+		bool          streamerMode{ false };
 		float         uiScale{ 1.0f };
 		std::string   fontFile;  // empty = the mod's own fonts (Fonts folder next to the DLL)
 		bool          showTimerBar{ true };

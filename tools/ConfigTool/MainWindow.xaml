@@ -376,6 +376,12 @@
                                         <Button Style="{StaticResource ClearKey}" Tag="Login" Click="OnHotkeyClear" />
                                     </StackPanel>
                                 </c:SettingRow>
+                                <c:SettingRow Title="{c:Tr Keys.StreamerMode}" Description="{c:Tr Keys.StreamerModeDesc}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource KeyButton}" Tag="StreamerMode" Click="OnHotkeyClick" Content="{Binding Config.HotkeyStreamerModeText}" />
+                                        <Button Style="{StaticResource ClearKey}" Tag="StreamerMode" Click="OnHotkeyClear" />
+                                    </StackPanel>
+                                </c:SettingRow>
                             </StackPanel>
                         </HeaderedContentControl>
 
@@ -541,6 +547,12 @@
 
                         <HeaderedContentControl Style="{StaticResource Section}" Header="{c:Tr Display.Section}">
                             <StackPanel>
+                                <c:SettingRow Title="{c:Tr Display.StreamerMode}" Description="{c:Tr Display.StreamerModeDesc}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Config.HotkeyStreamerModeText}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                        <CheckBox IsChecked="{Binding Config.StreamerMode}" />
+                                    </StackPanel>
+                                </c:SettingRow>
                                 <c:SettingRow Title="{c:Tr Display.Scale}" Description="{c:Tr Display.ScaleDesc}">
                                     <StackPanel Orientation="Horizontal">
                                         <Slider Width="220" Minimum="0.25" Maximum="4" Value="{Binding Config.Scale}" SmallChange="0.05" LargeChange="0.25" TickFrequency="0.05" IsSnapToTickEnabled="True" />

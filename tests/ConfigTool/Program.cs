@@ -32,10 +32,13 @@ try {
 	config.Save(ini);
 	ini.Save(path);
 	Check(File.ReadAllText(path) == original, "Saving unchanged settings rewrote the INI");
+	Check(!config.StreamerMode && config.HotkeyStreamerMode == "Strg+F10", "Wrong streamer defaults for old INIs");
 	Check(config.AllEffects.Single(e => e.Info.Id == "runes.gift").Weight == 2000, "Large weight truncated");
 
 	config.Channel = "";
 	config.ShowTimerBar = false;
+	config.StreamerMode = true;
+	config.SetHotkey("StreamerMode", "Shift+F6");
 	File.WriteAllText(path, original.Replace("Keep = 10", "Keep = 50").Replace("gift = 2000", "gift = 2100"));
 	ini = IniFile.Load(path);
 	config.Save(ini);
@@ -44,6 +47,8 @@ try {
 	config.Load(ini);
 	Check(config.BackupsToKeep == 50 && ini.Get("Effects", "runes.gift") == "2100", "External edit overwritten");
 	Check(!config.ShowTimerBar && config.Channel == "" && config.Validate() == null, "Cleared channel invalid");
+	Check(config.StreamerMode && config.GetHotkey("StreamerMode") == "Shift+F6", "Streamer settings lost");
+	Check(ini.Get("UI", "bStreamerMode") == "true" && ini.Get("Hotkeys", "sStreamerMode") == "Shift+F6", "Wrong streamer keys");
 	Check(ini.Get("Durations", "future.effect") == "123" && ini.Get("Cooldowns", "future.effect") == "111",
 		"Unknown effect settings lost");
 	config.Channel = "again";
