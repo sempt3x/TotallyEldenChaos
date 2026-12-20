@@ -3,27 +3,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:ChaosConfig.Controls"
         Title="{c:Tr Window.Title}"
-        Width="1140" Height="840" MinWidth="980" MinHeight="640"
+        Width="1060" Height="800" MinWidth="920" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBg}" Foreground="{StaticResource Text}"
-        FontFamily="{StaticResource UiFont}" FontSize="16" Language="de-DE"
-        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
+        FontFamily="{StaticResource UiFont}" FontSize="14.5" Language="de-DE"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         SourceInitialized="OnSourceInitialized" PreviewKeyDown="OnPreviewKeyDown"
         Deactivated="OnDeactivated" Closing="OnClosing">
 
-    <!-- icon: a golden ring around a diamond, on warm black -->
     <Window.Icon>
         <DrawingImage>
             <DrawingImage.Drawing>
                 <DrawingGroup>
-                    <GeometryDrawing Brush="#0B0A08" Geometry="M0,0 H32 V32 H0 Z" />
-                    <GeometryDrawing Geometry="M16,4 A12,12 0 1 1 15.99,4 Z">
-                        <GeometryDrawing.Pen>
-                            <Pen Brush="#C9A962" Thickness="2" />
-                        </GeometryDrawing.Pen>
-                    </GeometryDrawing>
-                    <GeometryDrawing Brush="#E9D49C" Geometry="M16,9 L23,16 L16,23 L9,16 Z" />
-                    <GeometryDrawing Brush="#0B0A08" Geometry="M16,13 L19,16 L16,19 L13,16 Z" />
+                    <GeometryDrawing Brush="{StaticResource InputBg}" Geometry="M0,0 H32 V32 H0 Z" />
+                    <GeometryDrawing Brush="{StaticResource Gold}" Geometry="M16,3 L29,16 L16,29 L3,16 Z" />
+                    <GeometryDrawing Brush="{StaticResource InputBg}" Geometry="M16,8 L24,16 L16,24 L8,16 Z" />
+                    <GeometryDrawing Brush="{StaticResource GoldBright}" Geometry="M16,12 L20,16 L16,20 L12,16 Z" />
                 </DrawingGroup>
             </DrawingImage.Drawing>
         </DrawingImage>
@@ -54,8 +49,8 @@
 
         <Style x:Key="ColHead" TargetType="c:Tracked">
             <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Spacing" Value="1.6" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Spacing" Value="1.3" />
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
@@ -69,13 +64,13 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- ============================================================ title, centered like the game's title menu -->
-        <StackPanel Margin="0,22,0,12">
-            <c:Tracked Text="Totally Elden Chaos" HorizontalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold"
-                       FontSize="34" Spacing="9" Foreground="{StaticResource GoldBright}" />
-            <Control Style="{StaticResource Ornament}" Width="620" Margin="0,10,0,8" />
-            <c:Tracked Text="{Binding VersionText}" HorizontalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontSize="12.5"
-                       Spacing="3.2" Foreground="{StaticResource Muted}" />
+        <!-- ============================================================ title -->
+        <StackPanel Margin="0,20,0,12">
+            <c:Tracked Text="Totally Elden Chaos" HorizontalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontWeight="Medium"
+                       FontSize="33" Spacing="8" Foreground="{StaticResource GoldBright}" />
+            <Control Style="{StaticResource Ornament}" Width="600" Margin="0,9,0,8" />
+            <c:Tracked Text="{Binding VersionText}" HorizontalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontSize="14"
+                       Spacing="3" Foreground="{StaticResource Muted}" />
         </StackPanel>
 
         <!-- ============================================================ banners -->
@@ -83,9 +78,9 @@
             <Border Style="{StaticResource Banner}" Visibility="{Binding IniMissing, Converter={StaticResource BoolToVisible}}">
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#00D06A54" Offset="0" />
-                        <GradientStop Color="#D06A54" Offset="0.5" />
-                        <GradientStop Color="#00D06A54" Offset="1" />
+                        <GradientStop Color="#00E78067" Offset="0" />
+                        <GradientStop Color="#E78067" Offset="0.5" />
+                        <GradientStop Color="#00E78067" Offset="1" />
                     </LinearGradientBrush>
                 </Border.BorderBrush>
                 <DockPanel>
@@ -105,7 +100,7 @@
             <!-- ======================== general -->
             <TabItem Header="{c:Tr Page.General}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="840" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.General}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.General.Intro}" />
 
@@ -188,6 +183,12 @@
                                 </Border>
                             </StackPanel>
                         </HeaderedContentControl>
+
+                        <HeaderedContentControl Style="{StaticResource Section}" Header="{c:Tr Logs.Section}">
+                            <c:SettingRow Title="{c:Tr Logs.Title}" Description="{c:Tr Logs.Description}">
+                                <Button Content="{c:Tr Logs.Open}" Click="OnOpenLogs" />
+                            </c:SettingRow>
+                        </HeaderedContentControl>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -195,7 +196,7 @@
             <!-- ======================== effects -->
             <TabItem Header="{c:Tr Page.Effects}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="980" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.Effects}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.Effects.Intro}" />
                         <DockPanel Margin="0,0,0,24">
@@ -204,7 +205,7 @@
                                 <Button Content="{c:Tr Effects.AllOff}" Margin="8,0,0,0" Click="OnAllEffectsOff" />
                                 <Button Content="{c:Tr Effects.Defaults}" Margin="8,0,0,0" Click="OnEffectDefaults" />
                             </StackPanel>
-                            <TextBlock Text="{Binding Config.EffectSummary}" VerticalAlignment="Center" Foreground="{StaticResource TextBright}" FontSize="17" />
+                            <TextBlock Text="{Binding Config.EffectSummary}" VerticalAlignment="Center" Foreground="{StaticResource TextBright}" FontSize="15.5" />
                         </DockPanel>
 
                         <!-- column headings, same widths as the rows below -->
@@ -212,11 +213,11 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="32" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="120" />
                                 <ColumnDefinition Width="62" />
                                 <ColumnDefinition Width="62" />
-                                <ColumnDefinition Width="92" />
-                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="74" />
+                                <ColumnDefinition Width="80" />
                             </Grid.ColumnDefinitions>
                             <c:Tracked Grid.Column="1" Style="{StaticResource ColHead}" Text="{c:Tr Effects.Col.Effect}" />
                             <c:Tracked Grid.Column="2" Style="{StaticResource ColHead}" Text="{c:Tr Effects.Col.Weight}" />
@@ -232,43 +233,40 @@
                                         <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Grid>
-                                                        <Rectangle x:Name="lit" Fill="{StaticResource SelectBrush}" Opacity="0" />
-                                                        <Border x:Name="row" Padding="16,9,18,9" Background="Transparent"
-                                                                BorderBrush="{StaticResource FadeLineSoft}" BorderThickness="0,0,0,1">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="32" />
-                                                                    <ColumnDefinition Width="*" />
-                                                                    <ColumnDefinition Width="150" />
-                                                                    <ColumnDefinition Width="62" />
-                                                                    <ColumnDefinition Width="62" />
-                                                                    <ColumnDefinition Width="92" />
-                                                                    <ColumnDefinition Width="96" />
-                                                                </Grid.ColumnDefinitions>
-                                                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" ToolTip="{c:Tr Effects.Toggle}"
-                                                                          AutomationProperties.Name="{Binding Name}" />
-                                                                <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="{Binding Tooltip}">
-                                                                    <TextBlock x:Name="name" Text="{Binding Name}" FontSize="17" TextTrimming="CharacterEllipsis" />
-                                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,0"
-                                                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                                                </StackPanel>
-                                                                <Slider Grid.Column="2" Minimum="0" Maximum="{Binding SliderMax}" Value="{Binding Weight}"
-                                                                        SmallChange="1" LargeChange="2" TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="{c:Tr Effects.Weight}"
-                                                                        AutomationProperties.Name="{Binding WeightName}" />
-                                                                <TextBox Grid.Column="3" Margin="10,0,0,0" Style="{StaticResource CellBox}" Text="{Binding Weight}"
-                                                                         AutomationProperties.Name="{Binding WeightName}" />
-                                                                <TextBlock x:Name="share" Grid.Column="4" Text="{Binding Share}" TextAlignment="Right" VerticalAlignment="Center"
-                                                                           Foreground="{StaticResource Muted}" ToolTip="{c:Tr Effects.ShareTip}" />
-                                                                <TextBox x:Name="duration" Grid.Column="5" Margin="12,0,0,0" Style="{StaticResource CellBox}"
-                                                                         Text="{Binding Duration, StringFormat=0.##}" IsEnabled="{Binding Timed}"
-                                                                         ToolTip="{Binding DurationTip}" AutomationProperties.Name="{Binding DurationName}" />
-                                                                <TextBox x:Name="cooldown" Grid.Column="6" Margin="12,0,0,0" Style="{StaticResource CellBox}"
-                                                                         Text="{Binding Cooldown, StringFormat=0.##}" IsEnabled="{Binding Known}"
-                                                                         ToolTip="{Binding CooldownTip}" AutomationProperties.Name="{Binding CooldownName}" />
-                                                            </Grid>
-                                                        </Border>
-                                                    </Grid>
+                                                    <Border x:Name="row" Padding="16,8,18,8" Background="Transparent"
+                                                            BorderBrush="{StaticResource FadeLineSoft}" BorderThickness="0,0,0,1">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="120" />
+                                                                <ColumnDefinition Width="62" />
+                                                                <ColumnDefinition Width="62" />
+                                                                <ColumnDefinition Width="74" />
+                                                                <ColumnDefinition Width="80" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" ToolTip="{c:Tr Effects.Toggle}"
+                                                                      AutomationProperties.Name="{Binding Name}" />
+                                                            <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="{Binding Tooltip}">
+                                                                <TextBlock x:Name="name" Text="{Binding Name}" FontSize="15.5" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Hint}" FontSize="12.5" Margin="0,1,0,0"
+                                                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                            <Slider Grid.Column="2" Minimum="0" Maximum="{Binding SliderMax}" Value="{Binding Weight}"
+                                                                    SmallChange="1" LargeChange="2" TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="{c:Tr Effects.Weight}"
+                                                                    AutomationProperties.Name="{Binding WeightName}" />
+                                                            <TextBox Grid.Column="3" Margin="10,0,0,0" Style="{StaticResource CellBox}" Text="{Binding Weight}"
+                                                                     AutomationProperties.Name="{Binding WeightName}" />
+                                                            <TextBlock x:Name="share" Grid.Column="4" Text="{Binding Share}" TextAlignment="Right" VerticalAlignment="Center"
+                                                                       Foreground="{StaticResource Muted}" ToolTip="{c:Tr Effects.ShareTip}" />
+                                                            <TextBox x:Name="duration" Grid.Column="5" Margin="12,0,0,0" Style="{StaticResource CellBox}"
+                                                                     Text="{Binding Duration, StringFormat=0.##}" IsEnabled="{Binding Timed}"
+                                                                     ToolTip="{Binding DurationTip}" AutomationProperties.Name="{Binding DurationName}" />
+                                                            <TextBox x:Name="cooldown" Grid.Column="6" Margin="12,0,0,0" Style="{StaticResource CellBox}"
+                                                                     Text="{Binding Cooldown, StringFormat=0.##}" IsEnabled="{Binding Known}"
+                                                                     ToolTip="{Binding CooldownTip}" AutomationProperties.Name="{Binding CooldownName}" />
+                                                        </Grid>
+                                                    </Border>
                                                     <DataTemplate.Triggers>
                                                         <DataTrigger Binding="{Binding Enabled}" Value="False">
                                                             <Setter TargetName="name" Property="Foreground" Value="{StaticResource Dim}" />
@@ -279,18 +277,18 @@
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding HasOwnDuration}" Value="True">
                                                             <Setter TargetName="duration" Property="Foreground" Value="{StaticResource GoldBright}" />
-                                                            <Setter TargetName="duration" Property="BorderBrush" Value="#8C7447" />
+                                                            <Setter TargetName="duration" Property="BorderBrush" Value="{StaticResource ControlBorder}" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding HasOwnCooldown}" Value="True">
                                                             <Setter TargetName="cooldown" Property="Foreground" Value="{StaticResource GoldBright}" />
-                                                            <Setter TargetName="cooldown" Property="BorderBrush" Value="#8C7447" />
+                                                            <Setter TargetName="cooldown" Property="BorderBrush" Value="{StaticResource ControlBorder}" />
                                                         </DataTrigger>
                                                         <Trigger SourceName="row" Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="lit" Property="Opacity" Value="0.5" />
+                                                            <Setter TargetName="row" Property="Background" Value="{StaticResource HoverBrush}" />
                                                             <Setter TargetName="name" Property="Foreground" Value="{StaticResource TextBright}" />
                                                         </Trigger>
                                                         <Trigger SourceName="row" Property="IsKeyboardFocusWithin" Value="True">
-                                                            <Setter TargetName="lit" Property="Opacity" Value="1" />
+                                                            <Setter TargetName="row" Property="Background" Value="{StaticResource SelectBrush}" />
                                                             <Setter TargetName="row" Property="BorderBrush" Value="{StaticResource FadeBoth}" />
                                                             <Setter TargetName="name" Property="Foreground" Value="{StaticResource GoldBright}" />
                                                         </Trigger>
@@ -309,7 +307,7 @@
             <!-- ======================== toggles -->
             <TabItem Header="{c:Tr Page.Toggles}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="840" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.Toggles}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.Toggles.Intro}" />
 
@@ -340,7 +338,7 @@
             <!-- ======================== keys -->
             <TabItem Header="{c:Tr Page.Keys}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="840" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.Keys}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.Keys.Intro}" />
 
@@ -409,7 +407,7 @@
             <!-- ======================== Twitch -->
             <TabItem Header="{c:Tr Page.Twitch}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="840" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.Twitch}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.Twitch.Intro}" />
 
@@ -433,8 +431,12 @@
                                 <c:SettingRow Title="{c:Tr Vote.Random}" Description="{c:Tr Vote.RandomDesc}">
                                     <CheckBox IsChecked="{Binding Config.RandomEffectOption}" IsEnabled="{Binding Config.TwitchEnabled}" />
                                 </c:SettingRow>
-                                <c:SettingRow Title="{c:Tr Vote.Alternate}" Description="{c:Tr Vote.AlternateDesc}">
-                                    <CheckBox IsChecked="{Binding Config.AlternateVoteNumbers}" IsEnabled="{Binding Config.TwitchEnabled}" />
+                                <c:SettingRow Title="{c:Tr Vote.Numbers}" Description="{c:Tr Vote.NumbersDesc}">
+                                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding Config.TwitchEnabled}">
+                                        <RadioButton GroupName="numbers" Content="{c:Tr Vote.Fixed}" IsChecked="{Binding Config.FixedVoteNumbers}" />
+                                        <RadioButton GroupName="numbers" Content="{c:Tr Vote.Alternate}" IsChecked="{Binding Config.AlternateVoteNumbers}" />
+                                        <RadioButton GroupName="numbers" Content="{c:Tr Vote.Shuffle}" IsChecked="{Binding Config.RandomVoteNumbers}" Margin="0" />
+                                    </StackPanel>
                                 </c:SettingRow>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -475,7 +477,7 @@
                                             </Style>
                                         </Rectangle.Style>
                                     </Rectangle>
-                                    <TextBlock Text="{Binding Login.StatusTitle}" FontSize="17" Margin="12,0,0,0" Foreground="{StaticResource TextBright}" />
+                                    <TextBlock Text="{Binding Login.StatusTitle}" FontSize="15.5" Margin="12,0,0,0" Foreground="{StaticResource TextBright}" />
                                 </StackPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="21,5,0,0" Text="{c:Tr Login.Info}" />
 
@@ -497,7 +499,7 @@
                                     </WrapPanel>
                                     <TextBlock Margin="0,12,0,0" Visibility="{Binding Login.CodeVisible, Converter={StaticResource BoolToVisible}}">
                                         <Run Text="{c:Tr Login.Code}" Foreground="{StaticResource Muted}" />
-                                        <Run Text="{Binding Login.UserCode, Mode=OneWay}" FontSize="19" Foreground="{StaticResource TextBright}" />
+                                        <Run Text="{Binding Login.UserCode, Mode=OneWay}" FontSize="17" Foreground="{StaticResource TextBright}" />
                                         <Run Text="{c:Tr Login.CodeWarn}" Foreground="{StaticResource Muted}" />
                                     </TextBlock>
                                 </StackPanel>
@@ -541,7 +543,7 @@
             <!-- ======================== display -->
             <TabItem Header="{c:Tr Page.Display}">
                 <ScrollViewer Style="{StaticResource Page}">
-                    <StackPanel MaxWidth="840" HorizontalAlignment="Stretch">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <c:Tracked Style="{StaticResource PageTitle}" Text="{c:Tr Page.Display}" />
                         <TextBlock Style="{StaticResource PageIntro}" Text="{c:Tr Page.Display.Intro}" />
 
@@ -572,6 +574,15 @@
                                 <c:SettingRow Title="{c:Tr Display.VotePanel}" Description="{c:Tr Display.VotePanelDesc}">
                                     <CheckBox IsChecked="{Binding Config.ShowVotePanel}" />
                                 </c:SettingRow>
+                                <c:SettingRow Title="{c:Tr Display.VotePosition}" Description="{c:Tr Display.VotePositionDesc}">
+                                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding Config.ShowVotePanel}">
+                                        <RadioButton GroupName="votePosition" Content="{c:Tr Display.VoteLeft}" IsChecked="{Binding Config.VotePanelLeft}" Margin="0,0,20,0" />
+                                        <RadioButton GroupName="votePosition" Content="{c:Tr Display.VoteRight}" IsChecked="{Binding Config.VotePanelRight}" Margin="0" />
+                                    </StackPanel>
+                                </c:SettingRow>
+                                <c:SettingRow Title="{c:Tr Display.VoteDetails}" Description="{c:Tr Display.VoteDetailsDesc}">
+                                    <CheckBox IsChecked="{Binding Config.ShowVoteDetails}" IsEnabled="{Binding Config.ShowVotePanel}" />
+                                </c:SettingRow>
                             </StackPanel>
                         </HeaderedContentControl>
 
@@ -593,19 +604,18 @@
                                 <c:SettingRow Title="{c:Tr Look.Accent}" Description="{c:Tr Look.AccentDesc}">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <!-- preview: the boss-bar style meter of the game's HUD, with its golden end caps -->
-                                            <Grid Width="108" Height="18" VerticalAlignment="Center" Margin="0,0,12,0">
-                                                <Rectangle Height="8" Fill="#A6000000" Stroke="#6B5A3C" StrokeThickness="1" VerticalAlignment="Center" />
-                                                <Rectangle Height="6" Width="74" HorizontalAlignment="Left" Margin="1,0,0,0" VerticalAlignment="Center"
-                                                           Fill="{Binding Config.AccentBrush}" />
-                                                <Rectangle Width="1" Height="16" HorizontalAlignment="Left" Fill="{Binding Config.AccentBrush}" />
-                                                <Rectangle Width="1" Height="16" HorizontalAlignment="Right" Fill="{Binding Config.AccentBrush}" />
+                                            <!-- preview: a meter with pointed ends, like the timer in the game -->
+                                            <Grid Width="104" Height="14" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <Path Data="M0,7 L6,1 H98 L104,7 L98,13 H6 Z" Fill="{StaticResource InputBg}" Stroke="{StaticResource FrameLine}" StrokeThickness="1" />
+                                                <Path Data="M3.5,7 L7.5,3.5 H70 V10.5 H7.5 Z" Fill="{Binding Config.AccentBrush}" />
                                             </Grid>
                                             <TextBox Width="92" Margin="0,0,16,0" Text="{Binding Config.AccentColor, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" MaxLength="8" />
-                                            <Button Style="{StaticResource SwatchButton}" Background="#C9A962" Tag="C9A962" Click="OnAccentPreset"
+                                            <Button Style="{StaticResource SwatchButton}" Background="{StaticResource Gold}" Tag="C9A962" Click="OnAccentPreset"
                                                     ToolTip="{c:Tr Look.Preset.Gold}" AutomationProperties.Name="{c:Tr Look.Preset.Gold}" />
-                                            <Button Style="{StaticResource SwatchButton}" Background="#F2D58A" Tag="F2D58A" Click="OnAccentPreset"
+                                            <Button Style="{StaticResource SwatchButton}" Background="{StaticResource GoldBright}" Tag="F2D58A" Click="OnAccentPreset"
                                                     ToolTip="{c:Tr Look.Preset.Grace}" AutomationProperties.Name="{c:Tr Look.Preset.Grace}" />
+                                            <Button Style="{StaticResource SwatchButton}" Background="#E8E3D6" Tag="E8E3D6" Click="OnAccentPreset"
+                                                    ToolTip="{c:Tr Look.Preset.White}" AutomationProperties.Name="{c:Tr Look.Preset.White}" />
                                             <Button Style="{StaticResource SwatchButton}" Background="#A3271C" Tag="A3271C" Click="OnAccentPreset"
                                                     ToolTip="{c:Tr Look.Preset.Health}" AutomationProperties.Name="{c:Tr Look.Preset.Health}" />
                                             <Button Style="{StaticResource SwatchButton}" Background="#3B62B5" Tag="3B62B5" Click="OnAccentPreset"
@@ -625,14 +635,8 @@
             </TabItem>
         </TabControl>
 
-        <!-- ============================================================ footer, like the game's button hints -->
-        <Grid Grid.Row="3">
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#D90B0A08" Offset="0" />
-                    <GradientStop Color="#F2050403" Offset="1" />
-                </LinearGradientBrush>
-            </Grid.Background>
+        <!-- ============================================================ footer -->
+        <Grid Grid.Row="3" Background="{StaticResource FooterBg}">
             <Rectangle Height="1" VerticalAlignment="Top" Fill="{StaticResource FadeBoth}" />
             <Grid Margin="30,10,22,12">
                 <Grid.ColumnDefinitions>
@@ -640,7 +644,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                    <TextBlock Text="{Binding Status}" FontSize="16.5" TextTrimming="CharacterEllipsis">
+                    <TextBlock Text="{Binding Status}" FontSize="15" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Foreground" Value="{StaticResource TextBright}" />
@@ -658,10 +662,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,12,0" TextWrapping="NoWrap">
+                        <TextBlock Style="{StaticResource Hint}" FontSize="12.5" Margin="0,0,12,0" TextWrapping="NoWrap">
                             <Hyperlink Foreground="{StaticResource Gold}" Click="OnChooseIni" Focusable="False"><Run Text="{c:Tr Footer.OtherIni}" /></Hyperlink>
                         </TextBlock>
-                        <TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                        <TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="12.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                    Text="{Binding IniPathText}" ToolTip="{Binding IniPathText}" />
                     </Grid>
                 </StackPanel>

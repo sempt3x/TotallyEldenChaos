@@ -1,23 +1,31 @@
 #pragma once
 
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+
 namespace Chaos
 {
+	enum class VoteNumberMode { kFixed, kAlternating, kRandom };
+
 	// Collects chat votes for the current round. Chat messages arrive on the network thread,
-	// rounds are opened and evaluated on the mod's controller thread.
+	// rounds are opened and evaluated on the controller thread.
 	class VoteBox
 	{
 	public:
 		struct Tally
 		{
 			bool             open{ false };
-			int              firstNumber{ 1 };
 			std::vector<int> counts;  // one per option
 			int              total{ 0 };
 		};
 
 		static VoteBox& Get();
 
-		void  Open(std::size_t a_optionCount, int a_firstNumber);  // starts a new round, drops old votes
+		// Returns the numbers to announce in chat, in option order.
+		std::vector<int> Open(std::size_t a_optionCount, int a_groupSize, VoteNumberMode a_mode);
 		void  Close();
 		void  Submit(std::string_view a_user, std::string_view a_message);
 		Tally GetTally() const;
@@ -25,7 +33,7 @@ namespace Chaos
 	private:
 		mutable std::mutex                           _lock;
 		bool                                         _open{ false };
-		int                                          _firstNumber{ 1 };
+		std::vector<int>                             _numbers;  // retained across Close to avoid late votes
 		std::vector<int>                             _counts;
 		std::unordered_map<std::string, std::size_t> _votes;  // user -> option (a new message changes the vote)
 	};

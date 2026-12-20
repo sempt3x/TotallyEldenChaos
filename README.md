@@ -2,11 +2,20 @@
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
+![OBS preview with vote shares, an effect banner and three active effects](docs/images/obs-preview.png)
+
+*OBS preview with sample data · OBS-Vorschau mit Beispieldaten*
+
+<details>
+<summary>Gameplay with the previous HUD · Spielszenen mit der früheren Anzeige</summary>
+
 ![Fish Eye and Wavy Time running (top right) while chat votes on the next effect](docs/images/fish-eye.jpg)
 
 | ![Slow Motion and Infinite Items running at the same time](docs/images/slow-motion.jpg) | ![Vote panel with three effects](docs/images/vote.jpg) |
 |---|---|
 | Slow Motion in mid-jump, together with Infinite Items · *Zeitlupe mitten im Sprung, dazu Unendliche Gegenstände* | Chat votes on the next effect · *Der Chat stimmt über den nächsten Effekt ab* |
+
+</details>
 
 ---
 
@@ -15,8 +24,8 @@
 A chaos mod in the style of the GTA V chaos mod for **Elden Ring** (DLL for ModEngine 2).
 Every 30 seconds something random happens, or something Twitch chat voted for: your runes are gone, you play in first
 person, you land in front of a boss, or every enemy is suddenly immortal. A timer bar runs along the top, the active
-effects with their remaining time are on the right, the vote panel on the left, all in the look of Elden Ring's menus:
-gold on black, Roman capitals and fading lines.
+effects with their remaining time are on the right, and you can place the vote on either side.
+The config tool, in-game HUD and OBS overlay use Elden Ring’s warm gold accents, ivory text and dark backgrounds.
 In-game texts, chat messages and the config tool are available in **English and German**.
 
 ### Requirements (game)
@@ -69,12 +78,12 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 
 | Page | Contents |
 |---|---|
-| General | Language, time between effects, effect durations, chaos active right away, save backup |
+| General | Language, timing, startup, save backups and [diagnostics](#session-logs-and-crash-reports) |
 | Effects | Turn every effect on or off, its weight, duration and cooldown |
 | Toggles | Permanent changes: spirit ashes anywhere, give the Spirit Calling Bell, block the Mimic Tear |
 | Keys | Click a key and press the new one |
 | Twitch | Channel, voting mode, chat messages, **"Sign in with Twitch"**, own Client ID |
-| Display | Streamer mode, size, timer bar, effect list, banner, vote panel, font, colour |
+| Display | Streamer mode, size, timer bar, effect list, banner, vote position and details, font, colour |
 
 | ![Config tool: General page](docs/images/config-general.png) | ![Config tool: Effects page](docs/images/config-effects.png) |
 |---|---|
@@ -88,11 +97,17 @@ All keys can be changed in the config tool or in the INI under `[Hotkeys]`, e.g.
 **Language:** by default the mod follows Windows (German Windows = German, anything else = English). To choose yourself:
 *General → Language* in the tool, or `sLanguage = en` / `de` in the INI.
 
+Under **Display**, choose **Left** or **Right** for voting. On the right, the choices appear above the effects.
+Enable **Votes and connection** for percentages, the vote count and Twitch status. These settings apply in game
+and in OBS (`bVotePanelRight` and `bShowVoteDetails` under `[UI]`). The vote digits scale with screen resolution.
+Existing colours and sizes are kept. To use the default gold for the timer and effect bars, choose **Display → Accent color → Elden Ring gold**.
+The INI defaults are `sAccentColor = #C9A962` and `fScale = 1.2`.
+
 ### Twitch voting
 
 1. Enter your channel name in the config tool on the page *Twitch* (or in the INI: `sChannel = yourchannel`).
-2. Start the game. The vote panel with three effects appears on the left.
-3. Chat types `1`, `2` or `3`. Every viewer has one vote per round and can change it with a new message.
+2. Start the game. By default, three choices appear on the left below the player bars.
+3. Chat types one of the displayed digits. Every viewer has one vote per round and can change it with a new message.
 4. When the timer at the top runs out, the winner starts and a new vote begins.
 
 > [!IMPORTANT]
@@ -110,7 +125,8 @@ mod picks the effects itself.
 |---|---|
 | `bProportionalVoting = true` | Chance matches the share of votes instead of "most votes win" |
 | `bRandomEffectOption = true` | Extra option "Random effect" |
-| `bAlternateVoteNumbers = true` | Every other round uses the next numbers (4, 5, 6), so late votes don't count for the wrong option |
+| `bAlternateVoteNumbers = true` | Alternate between 1–3 and 4–6, or 1–4 and 5–8 with four choices |
+| `bRandomVoteNumbers = true` | Pick digits 1–9 excluding the previous round's digits. Takes priority over alternating numbers |
 
 **Chat messages (optional):** if the mod should also write the options and the winner into chat, it needs a login. Turn
 on chat messages in the config tool, click **"Sign in with Twitch"** and confirm in the browser with the account that
@@ -190,9 +206,18 @@ the Mimic Tear costs **660 HP**, not FP. If the bell or the HP for the Mimic Tea
 turn it on. *Give the Spirit Calling Bell* on the page *Toggles* (`bGiveSpiritBell = true`) gives you the bell right from
 the start; it stays in your save.
 
-`TotallyEldenChaos.log` in the mod folder lists the game version, the patterns found, the Twitch connection and every
-effect. If the game crashes, the mod writes a crash report at the end of it. The log is overwritten at the next start, so
-save it first and attach it when you open an [issue](https://github.com/sempt3x/TotallyEldenChaos/issues).
+### Session logs and crash reports
+
+Open **General → Diagnostics → Open log folder**. The logs sit next to the DLL and INI.
+
+- `TotallyEldenChaos.log` records the current session, including timestamps, thread IDs, game version, Twitch
+  connection and effect transitions. The previous five sessions are numbered `.1.log` (newest) through `.5.log`.
+- `TotallyEldenChaos-crash.log` contains the last captured crash and survives restarts. Look for the exception,
+  active step, up to 16 recent events and the call stack. Keep the matching `TotallyEldenChaos.pdb` next to the DLL
+  for function names and source lines.
+
+Check the timestamp before attaching a report to an [issue](https://github.com/sempt3x/TotallyEldenChaos/issues).
+Remove personal paths and account or channel names from any session log you share.
 
 ### Building
 
@@ -224,7 +249,7 @@ src/
   HUD.* / Overlay.*     In-game display (Dear ImGui) and the DirectX 12 hook
   StreamOverlay.*       Live display data for the local OBS browser source
   Config.* / Hotkey.*   INI and key names
-  CrashLog.*            Crash report in the log
+  Log.* / CrashLog.*    Session rotation, recent events and crash reports
   Game/                 Memory access, pattern search, game functions, teleports, save backup
   Effects/              The effects, grouped by topic
   Twitch/               Chat, voting and login
@@ -243,11 +268,10 @@ docs/images/            Images for this README
 - The save slot field follows the [GameMan layout in the eldenring crate](https://docs.rs/eldenring/latest/src/eldenring/cs/game_man.rs.html#83).
 - **Libraries:** [Dear ImGui](https://github.com/ocornut/imgui), [MinHook](https://github.com/TsudaKageyu/minhook),
   [nlohmann/json](https://github.com/nlohmann/json) and [spdlog](https://github.com/gabime/spdlog).
-- **Fonts:** [Cinzel](https://github.com/NDISCOVER/Cinzel) and
-  [EB Garamond](https://github.com/octaviopardo/EBGaramond12) (SIL Open Font License 1.1).
+- **Fonts:** [Barlow Condensed and Barlow Semi Condensed](https://github.com/jpt/barlow) (SIL Open Font License 1.1).
 - **Config tool:** built on [.NET](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) (MIT).
 - **Required, not included:** [ModEngine 2](https://github.com/soulsmods/ModEngine2).
-- **Screenshots:** taken in game with this mod (German texts).
+- The OBS preview uses sample data. The gameplay screenshots show the earlier HUD.
 
 Elden Ring is a trademark of FromSoftware, Inc. / Bandai Namco Entertainment Inc., Twitch is a trademark of Twitch
 Interactive, Inc. This is an unofficial fan mod. It is not affiliated with or endorsed by them and contains none of the
@@ -265,8 +289,8 @@ GPL-3.0-or-later, see [`LICENSE`](LICENSE). The licenses of the bundled librarie
 Eine Chaos-Mod im Stil der GTA-V-Chaos-Mod für **Elden Ring** (DLL für ModEngine 2).
 Alle 30 Sekunden passiert etwas Zufälliges oder etwas, das der Twitch-Chat ausgewählt hat: Deine Runen sind weg, du
 spielst in der Ego-Perspektive, stehst plötzlich vor einem Boss oder alle Gegner sind unsterblich. Oben läuft eine
-Timer-Leiste, rechts stehen die aktiven Effekte mit ihren Restzeiten, links das Abstimmungsfeld, alles im Look der
-Menüs von Elden Ring: Gold auf Schwarz, römische Großbuchstaben und auslaufende Linien.
+Timer-Leiste, rechts stehen die aktiven Effekte mit ihren Restzeiten. Die Abstimmung lässt sich links oder rechts platzieren.
+Wie in Elden Ring verwenden Konfigurator, Spielanzeige und OBS warmes Gold und elfenbeinfarbene Schrift auf dunklem Hintergrund.
 Texte im Spiel, Chatnachrichten und Konfig-Tool gibt es auf **Deutsch und Englisch**.
 
 ### Voraussetzungen (Spiel)
@@ -320,12 +344,12 @@ Alle Tasten lassen sich im Konfig-Tool oder in der INI unter `[Hotkeys]` ändern
 
 | Seite | Inhalt |
 |---|---|
-| Allgemein | Sprache, Zeit zwischen Effekten, Effektdauern, Chaos sofort aktiv, Sicherung des Spielstands |
+| Allgemein | Sprache, Zeiten, Start, Spielstandsicherung und [Diagnose](#spielprotokolle-und-absturzberichte) |
 | Effekte | Jeden Effekt an- oder ausschalten, dazu Gewichtung, Dauer und Abklingzeit |
 | Schalter | Dauerhafte Änderungen: Geisterasche überall, Geisterglocke geben, Mimic-Träne sperren |
 | Tasten | Taste anklicken und die neue drücken |
 | Twitch | Kanal, Abstimmungsart, Chatnachrichten, **„Mit Twitch anmelden“**, eigene Client-ID |
-| Anzeige | Streamer-Modus, Größe, Timer-Leiste, Effektliste, Banner, Abstimmungsfeld, Schrift, Farbe |
+| Anzeige | Streamer-Modus, Größe, Timer-Leiste, Effektliste, Banner, Position und Details der Abstimmung, Schrift, Farbe |
 
 Bilder des Tools findest du [im englischen Teil](#settings-config-tool).
 
@@ -336,11 +360,18 @@ direkt bearbeiten.
 **Sprache:** Standardmäßig richtet sich die Mod nach Windows (deutsches Windows = Deutsch, sonst Englisch). Selbst
 festlegen: im Tool unter *Allgemein → Sprache* oder in der INI mit `sLanguage = de` / `en`.
 
+Unter **Anzeige** wählst du **Links** oder **Rechts** für die Abstimmung. Rechts erscheinen die Optionen über der
+Effektliste. **Stimmen und Verbindung** zeigt zusätzlich Stimmenanteile, Stimmenzahl und Twitch-Status.
+Beide Einstellungen gelten im Spiel und in OBS (`bVotePanelRight` und `bShowVoteDetails` unter `[UI]`).
+Die Abstimmungszahlen richten sich nach der Auflösung. Vorhandene Größen und Farben bleiben erhalten.
+Für goldene Timer- und Effektleisten wählst du **Anzeige → Akzentfarbe → Elden-Ring-Gold**.
+Die Standardwerte in der INI sind `sAccentColor = #C9A962` und `fScale = 1.2`.
+
 ### Twitch-Abstimmung
 
 1. Den Kanalnamen im Konfig-Tool auf der Seite *Twitch* eintragen (oder in der INI: `sChannel = deinkanal`).
-2. Das Spiel starten. Links erscheint das Abstimmungsfeld mit drei Effekten.
-3. Der Chat schreibt `1`, `2` oder `3`. Jeder Zuschauer hat eine Stimme pro Runde und kann sie mit einer neuen Nachricht
+2. Das Spiel starten. Standardmäßig erscheinen links unter den Statusleisten drei Optionen.
+3. Der Chat schreibt eine der angezeigten Zahlen. Jeder Zuschauer hat eine Stimme pro Runde und kann sie mit einer neuen Nachricht
    ändern.
 4. Läuft der Timer oben ab, startet der Gewinner und eine neue Abstimmung beginnt.
 
@@ -359,7 +390,8 @@ Ohne Kanal wählt die Mod die Effekte selbst aus.
 |---|---|
 | `bProportionalVoting = true` | Die Chance entspricht dem Stimmenanteil, statt „die meisten Stimmen gewinnen“ |
 | `bRandomEffectOption = true` | Zusätzliche Option „Zufälliger Effekt“ |
-| `bAlternateVoteNumbers = true` | Jede zweite Runde nutzt die nächsten Nummern (4, 5, 6), damit späte Stimmen nicht für die falsche Option zählen |
+| `bAlternateVoteNumbers = true` | Wechselt zwischen 1–3 und 4–6, bei vier Optionen zwischen 1–4 und 5–8 |
+| `bRandomVoteNumbers = true` | Zieht zufällige Ziffern von 1–9 ohne die der letzten Runde. Hat Vorrang vor den wechselnden Zahlen |
 
 **Chatnachrichten (optional):** Soll die Mod die Optionen und den Gewinner auch in den Chat schreiben, braucht sie eine
 Anmeldung. Schalte die Chatnachrichten im Konfig-Tool ein, klicke auf **„Mit Twitch anmelden“** und bestätige im Browser
@@ -446,10 +478,18 @@ Bell)** und genug FP oder HP: Die Mimic-Träne kostet **660 HP**, keine FP. Fehl
 Mimic-Träne, sagt dir die Mod das beim Einschalten. Mit *Geisterglocke automatisch geben* auf der Seite *Schalter*
 (`bGiveSpiritBell = true`) bekommst du die Glocke von Anfang an. Sie bleibt im Spielstand.
 
-In `TotallyEldenChaos.log` im Mod-Ordner stehen die Spielversion, die gefundenen Muster, die Twitch-Verbindung und jeder
-Effekt. Stürzt das Spiel ab, schreibt die Mod einen Absturzbericht ans Ende. Das Log wird beim nächsten Start
-überschrieben. Sichere es also vorher und hänge es an, wenn du ein
-[Issue](https://github.com/sempt3x/TotallyEldenChaos/issues) eröffnest.
+### Spielprotokolle und Absturzberichte
+
+Unter **Allgemein → Diagnose → Log-Ordner öffnen** findest du die Protokolle neben der DLL und der INI.
+
+- `TotallyEldenChaos.log` enthält die laufende Sitzung mit Zeitstempeln, Thread-IDs, Spielversion,
+  Twitch-Verbindung und Effektwechseln. Die letzten fünf Sitzungen sind von `.1.log` (neueste) bis `.5.log` nummeriert.
+- `TotallyEldenChaos-crash.log` enthält den letzten erfassten Absturz und bleibt beim Neustart erhalten.
+  Prüfe die Fehlerart, den laufenden Schritt, bis zu 16 vorherige Ereignisse und die Aufrufliste.
+  Lass die passende `TotallyEldenChaos.pdb` neben der DLL, damit Funktionsnamen und Quellzeilen aufgelöst werden können.
+
+Prüfe vor einem [Issue](https://github.com/sempt3x/TotallyEldenChaos/issues) den Zeitstempel des Berichts.
+Entferne persönliche Pfade sowie Konto- und Kanalnamen aus Sitzungsprotokollen, bevor du sie weitergibst.
 
 ### Bauen
 
@@ -473,7 +513,7 @@ Den Aufbau des Projekts zeigt die Übersicht unter [Project structure](#project-
   **The Grand Archives** und **Hexinton**. Die Tabellen selbst sind nicht enthalten.
 - **Bibliotheken, Schriften und Konfig-Tool:** siehe [Credits](#credits) und
   [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
-- **Screenshots:** im Spiel mit dieser Mod aufgenommen.
+- Die OBS-Vorschau verwendet Beispieldaten. Die Spielszenen zeigen die frühere Anzeige.
 
 Elden Ring ist eine Marke von FromSoftware, Inc. / Bandai Namco Entertainment Inc., Twitch eine Marke von Twitch
 Interactive, Inc. Dies ist eine inoffizielle Fan-Mod. Sie steht in keiner Verbindung zu den genannten Firmen und enthält

@@ -36,7 +36,7 @@ namespace Chaos
 		{
 			std::uint64_t        id{ 0 };
 			std::vector<Effect*> options;  // nullptr = "random effect" option
-			int                  firstNumber{ 1 };
+			std::vector<int>     numbers;
 			bool                 open{ false };
 		};
 

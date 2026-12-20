@@ -3,14 +3,13 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using ChaosConfig.Core;
 
 namespace ChaosConfig.Controls
 {
 	/// <summary>
-	/// A question in the style of Elden Ring's message boxes: a black band that fades out to the sides, framed by thin
-	/// golden lines, the text in the middle in the serif font, the answers below. Replaces the Windows MessageBox.
+	/// A dark confirmation box with thin lines and an ornament,
+	/// the text in the middle, the answers below. Replaces the Windows MessageBox.
 	/// </summary>
 	public sealed class EldenDialog : Window
 	{
@@ -35,13 +34,12 @@ namespace ChaosConfig.Controls
 
 			var message = new TextBlock {
 				Text = a_message,
-				FontSize = 19,
+				FontSize = 17,
 				TextWrapping = TextWrapping.Wrap,
 				TextAlignment = TextAlignment.Center,
-				MaxWidth = 460,
-				Margin = new Thickness(0, 22, 0, 22),
+				MaxWidth = 440,
+				Margin = new Thickness(0, 20, 0, 22),
 				HorizontalAlignment = HorizontalAlignment.Center,
-				Foreground = (Brush)Application.Current.FindResource("TextBright"),
 			};
 
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 22, 0, 0) };
@@ -49,14 +47,11 @@ namespace ChaosConfig.Controls
 			{
 				var button = new Button {
 					Content = Loc.T(a_key),
-					MinWidth = 120,
-					Margin = new Thickness(7, 0, 7, 0),
+					MinWidth = 110,
+					Margin = new Thickness(6, 0, 6, 0),
 					IsDefault = a_default,
 					IsCancel = a_cancel,
 				};
-				if (a_default) {
-					button.Style = (Style)Application.Current.FindResource("PrimaryButton");
-				}
 				button.Click += (_, _) => {
 					_result = a_result;
 					if (!a_cancel) {  // a cancel button closes the dialog by itself (IsCancel)
@@ -87,29 +82,19 @@ namespace ChaosConfig.Controls
 			_result = a_buttons == MessageBoxButton.OK ? MessageBoxResult.OK : a_buttons == MessageBoxButton.YesNo ? MessageBoxResult.No : MessageBoxResult.Cancel;
 
 			var ornament = (Style)Application.Current.FindResource("Ornament");
-			var content = new StackPanel { Margin = new Thickness(80, 30, 80, 32) };
-			content.Children.Add(new Control { Style = ornament, Width = 420 });
+			var content = new StackPanel { Margin = new Thickness(44, 26, 44, 28) };
+			content.Children.Add(new Control { Style = ornament, Width = 380 });
 			content.Children.Add(message);
-			content.Children.Add(new Rectangle { Height = 1, Width = 420, Fill = (Brush)Application.Current.FindResource("FadeBoth") });
+			content.Children.Add(new Control { Style = ornament, Width = 380 });
 			content.Children.Add(buttons);
 
-			// black in the middle, fading out to the sides; thin golden lines at the top and bottom
-			var band = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-			band.GradientStops.Add(new GradientStop(Color.FromArgb(0xC0, 0x06, 0x05, 0x04), 0));
-			band.GradientStops.Add(new GradientStop(Color.FromArgb(0xF7, 0x0A, 0x09, 0x07), 0.2));
-			band.GradientStops.Add(new GradientStop(Color.FromArgb(0xF7, 0x0A, 0x09, 0x07), 0.8));
-			band.GradientStops.Add(new GradientStop(Color.FromArgb(0xC0, 0x06, 0x05, 0x04), 1));
-
-			var frame = new Grid();
-			frame.Children.Add(new Border { Background = band });
-			frame.Children.Add(new Rectangle { Height = 1, VerticalAlignment = VerticalAlignment.Top, Fill = (Brush)Application.Current.FindResource("FadeBoth") });
-			frame.Children.Add(new Rectangle { Height = 1, VerticalAlignment = VerticalAlignment.Bottom, Fill = (Brush)Application.Current.FindResource("FadeBoth") });
-			frame.Children.Add(content);
-
 			Content = new Border {
-				Child = frame,
-				Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 40, ShadowDepth = 0, Opacity = 0.9, Color = Colors.Black },
-				Margin = new Thickness(30),
+				Background = (Brush)Application.Current.FindResource("DialogBg"),
+				BorderBrush = (Brush)Application.Current.FindResource("FrameLine"),
+				BorderThickness = new Thickness(1),
+				Child = content,
+				Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 30, ShadowDepth = 0, Opacity = 0.8, Color = Colors.Black },
+				Margin = new Thickness(24),
 			};
 
 			MouseLeftButtonDown += (_, e) => {
@@ -119,7 +104,7 @@ namespace ChaosConfig.Controls
 			};
 		}
 
-		/// <summary>Shows the question over the owner window and returns the answer.</summary>
+		/// <summary>Shows the question over the (dimmed) owner window and returns the answer.</summary>
 		public static MessageBoxResult Ask(Window a_owner, string a_message, MessageBoxButton a_buttons)
 		{
 			var dialog = new EldenDialog(a_owner, a_message, a_buttons);

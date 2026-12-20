@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -117,6 +118,20 @@ namespace ChaosConfig
 
 		void OnSave(object a_sender, RoutedEventArgs a_args) => Save();
 
+		void OnOpenLogs(object a_sender, RoutedEventArgs a_args)
+		{
+			try {
+				var folder = Config.IniFolder ?? AppContext.BaseDirectory;
+				if (!Directory.Exists(folder)) {
+					_model.Flash(() => Loc.T("Logs.Missing"), true);
+					return;
+				}
+				Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
+			} catch (Exception e) {
+				_model.Flash(() => Loc.F("Logs.Failed", e.Message), true);
+			}
+		}
+
 		void OnRevert(object a_sender, RoutedEventArgs a_args)
 		{
 			OpenIni(_model.IniPath);
@@ -177,7 +192,7 @@ namespace ChaosConfig
 					_model.Flash(() => Loc.T("Safety.OpenFailed"), true);
 					return;
 				}
-				System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = folder, UseShellExecute = true })?.Dispose();
+				Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true })?.Dispose();
 			} catch (Exception) {
 				_model.Flash(() => Loc.T("Safety.OpenFailed"), true);
 			}
@@ -225,7 +240,7 @@ namespace ChaosConfig
 			EndCapture();
 			Config.CapturingSlot = slot;
 			_captureButton = button;
-			button.BorderBrush = (Brush)FindResource("TextBright");
+			button.BorderBrush = (Brush)FindResource("GoldBright");
 			button.Background = (Brush)FindResource("SelectBrush");
 			button.Focus();
 		}
@@ -332,15 +347,21 @@ namespace ChaosConfig
 
 		void OnSourceInitialized(object a_sender, EventArgs a_args)
 		{
-			// dark title bar (Windows 10 20H1+); on Windows 11 the warm black of the window, a cream title, a faint golden frame
+			// Windows 11 takes opaque COLORREF values (0x00BBGGRR) for the window frame.
+			int ColorRef(string key)
+			{
+				var color = ((SolidColorBrush)FindResource(key)).Color;
+				return color.R | (color.G << 8) | (color.B << 16);
+			}
+
 			var hwnd = new WindowInteropHelper(this).Handle;
 			var dark = 1;
 			DwmSetWindowAttribute(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, sizeof(int));
-			var caption = 0x00121518;  // COLORREF 0x00BBGGRR: the top of the window background (#181512)
+			var caption = ColorRef("InputBg");
 			DwmSetWindowAttribute(hwnd, 35 /* DWMWA_CAPTION_COLOR */, ref caption, sizeof(int));
-			var text = 0x00A9C4CF;     // #CFC4A9
+			var text = ColorRef("GoldBright");
 			DwmSetWindowAttribute(hwnd, 36 /* DWMWA_TEXT_COLOR */, ref text, sizeof(int));
-			var border = 0x00384A5C;   // #5C4A38
+			var border = ColorRef("Line");
 			DwmSetWindowAttribute(hwnd, 34 /* DWMWA_BORDER_COLOR */, ref border, sizeof(int));
 		}
 	}

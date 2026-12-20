@@ -53,7 +53,7 @@ namespace ChaosConfig.Model
 			}
 		}
 
-		public string Tooltip => Info.Id;
+		public string Tooltip => Name + "\n" + Description + "\n" + Info.Id;
 		public string WeightName => Loc.F("Effects.WeightOf", Name);
 		public string DurationName => Loc.F("Effects.DurationOf", Name);
 		public string CooldownName => Loc.F("Effects.CooldownOf", Name);
@@ -279,7 +279,11 @@ namespace ChaosConfig.Model
 		public bool ProportionalVoting { get => Get(false); set => Set(value); }
 		public bool MajorityVoting { get => !ProportionalVoting; set => ProportionalVoting = !value; }
 		public bool RandomEffectOption { get => Get(false); set => Set(value); }
-		public bool AlternateVoteNumbers { get => Get(false); set => Set(value); }
+		enum NumberMode { Fixed, Alternating, Random }
+		NumberMode VoteNumbers { get => Get(NumberMode.Fixed); set => Set(value); }
+		public bool FixedVoteNumbers { get => VoteNumbers == NumberMode.Fixed; set { if (value) VoteNumbers = NumberMode.Fixed; } }
+		public bool AlternateVoteNumbers { get => VoteNumbers == NumberMode.Alternating; set { if (value) VoteNumbers = NumberMode.Alternating; } }
+		public bool RandomVoteNumbers { get => VoteNumbers == NumberMode.Random; set { if (value) VoteNumbers = NumberMode.Random; } }
 		public bool ChatMessages { get => Get(false); set => Set(value); }
 		public bool ChatWinnerMessage { get => Get(true); set => Set(value); }
 		public string ClientId { get => Get(""); set => Set(value ?? ""); }
@@ -309,13 +313,17 @@ namespace ChaosConfig.Model
 		// ---------------- [UI]
 
 		public bool StreamerMode { get => Get(false); set => Set(value); }
-		public double Scale { get => Get(1.0); set => Set(Math.Max(0.25, Math.Min(4.0, value))); }
+		const double DefaultScale = 1.2;
+		public double Scale { get => Get(DefaultScale); set => Set(Math.Max(0.25, Math.Min(4.0, value))); }
 		public string FontFile { get => Get(""); set => Set(value ?? ""); }  // empty = the mod's own fonts
 		public bool ShowTimerBar { get => Get(true); set => Set(value); }
 		public bool ShowEffectList { get => Get(true); set => Set(value); }
 		public bool ShowVotePanel { get => Get(true); set => Set(value); }
+		public bool VotePanelRight { get => Get(false); set => Set(value); }
+		public bool VotePanelLeft { get => !VotePanelRight; set { if (value) VotePanelRight = false; } }
+		public bool ShowVoteDetails { get => Get(false); set => Set(value); }
 		public bool ShowEffectBanner { get => Get(false); set => Set(value); }
-		public const string DefaultAccent = "C9A962";  // the gold of Elden Ring's menus (src/Config.h kDefaultAccent)
+		public const string DefaultAccent = "C9A962";  // src/Config.h kDefaultAccent
 		public string AccentColor { get => Get(DefaultAccent); set => Set((value ?? "").Trim()); }
 
 		public string AccentError { get => Get(""); private set => Set(value); }
@@ -396,7 +404,7 @@ namespace ChaosConfig.Model
 			case nameof(HotkeyLogin):
 			case nameof(HotkeySpiritAsh):
 			case nameof(HotkeyNoMimic):
-				case nameof(HotkeyStreamerMode):
+			case nameof(HotkeyStreamerMode):
 			case nameof(CapturingSlot):
 				foreach (var slot in HotkeySlots) {
 					Raise("Hotkey" + slot + "Text");
@@ -415,6 +423,14 @@ namespace ChaosConfig.Model
 				var normalized = NormalizeChannel(Channel);
 				ChannelError = Channel.Trim().Length > 0 && normalized == null ? Loc.T("Vote.ChannelError") : "";
 				ChatHint = ChatMessages && (!TwitchEnabled || normalized == null) ? Loc.T("Chat.Hint") : "";
+				break;
+			case nameof(VoteNumbers):
+				Raise(nameof(FixedVoteNumbers));
+				Raise(nameof(AlternateVoteNumbers));
+				Raise(nameof(RandomVoteNumbers));
+				break;
+			case nameof(VotePanelRight):
+				Raise(nameof(VotePanelLeft));
 				break;
 			case nameof(ProportionalVoting):
 				Raise(nameof(MajorityVoting));
@@ -500,18 +516,21 @@ namespace ChaosConfig.Model
 				Channel = a_ini.Get("Twitch", "sChannel") ?? "";
 				ProportionalVoting = ReadBool(a_ini, "Twitch", "bProportionalVoting", false);
 				RandomEffectOption = ReadBool(a_ini, "Twitch", "bRandomEffectOption", false);
-				AlternateVoteNumbers = ReadBool(a_ini, "Twitch", "bAlternateVoteNumbers", false);
+				VoteNumbers = ReadBool(a_ini, "Twitch", "bRandomVoteNumbers", false) ? NumberMode.Random :
+					ReadBool(a_ini, "Twitch", "bAlternateVoteNumbers", false) ? NumberMode.Alternating : NumberMode.Fixed;
 				ChatMessages = ReadBool(a_ini, "Twitch", "bChatMessages", false);
 				ChatWinnerMessage = ReadBool(a_ini, "Twitch", "bChatWinnerMessage", true);
 				ClientId = a_ini.Get("Twitch", "sClientId") ?? "";
 				OpenBrowserForLogin = ReadBool(a_ini, "Twitch", "bOpenBrowserForLogin", true);
 
-			StreamerMode = ReadBool(a_ini, "UI", "bStreamerMode", false);
-			Scale = ReadDouble(a_ini, "UI", "fScale", 1.0);
+				StreamerMode = ReadBool(a_ini, "UI", "bStreamerMode", false);
+				Scale = ReadDouble(a_ini, "UI", "fScale", DefaultScale);
 				FontFile = a_ini.Get("UI", "sFontFile") ?? "";
 				ShowTimerBar = ReadBool(a_ini, "UI", "bShowTimerBar", true);
 				ShowEffectList = ReadBool(a_ini, "UI", "bShowEffectList", true);
 				ShowVotePanel = ReadBool(a_ini, "UI", "bShowVotePanel", true);
+				VotePanelRight = ReadBool(a_ini, "UI", "bVotePanelRight", false);
+				ShowVoteDetails = ReadBool(a_ini, "UI", "bShowVoteDetails", false);
 				ShowEffectBanner = ReadBool(a_ini, "UI", "bShowEffectBanner", false);
 				AccentColor = a_ini.Get("UI", "sAccentColor") ?? DefaultAccent;
 
@@ -610,6 +629,7 @@ namespace ChaosConfig.Model
 				[("Twitch", "bProportionalVoting")] = Flag(ProportionalVoting),
 				[("Twitch", "bRandomEffectOption")] = Flag(RandomEffectOption),
 				[("Twitch", "bAlternateVoteNumbers")] = Flag(AlternateVoteNumbers),
+				[("Twitch", "bRandomVoteNumbers")] = Flag(RandomVoteNumbers),
 				[("Twitch", "bChatMessages")] = Flag(ChatMessages),
 				[("Twitch", "bChatWinnerMessage")] = Flag(ChatWinnerMessage),
 				[("Twitch", "sClientId")] = ClientId.Trim(),
@@ -620,6 +640,8 @@ namespace ChaosConfig.Model
 				[("UI", "bShowTimerBar")] = Flag(ShowTimerBar),
 				[("UI", "bShowEffectList")] = Flag(ShowEffectList),
 				[("UI", "bShowVotePanel")] = Flag(ShowVotePanel),
+				[("UI", "bVotePanelRight")] = Flag(VotePanelRight),
+				[("UI", "bShowVoteDetails")] = Flag(ShowVoteDetails),
 				[("UI", "bShowEffectBanner")] = Flag(ShowEffectBanner),
 				[("UI", "sAccentColor")] = NormalizeColor(AccentColor) ?? DefaultAccent,
 			};
@@ -641,8 +663,13 @@ namespace ChaosConfig.Model
 
 		public void Save(IniFile a_ini, bool a_writeAll = false)
 		{
-			foreach (var (key, value) in Settings()) {
-				if (!a_writeAll && _loaded.TryGetValue(key, out var original) && original == value) {
+			var settings = Settings();
+			// The two INI switches represent one choice. Write both when switching modes.
+			var modeChanged = _loaded.GetValueOrDefault(("Twitch", "bRandomVoteNumbers")) != settings[("Twitch", "bRandomVoteNumbers")] ||
+				_loaded.GetValueOrDefault(("Twitch", "bAlternateVoteNumbers")) != settings[("Twitch", "bAlternateVoteNumbers")];
+			foreach (var (key, value) in settings) {
+				var writeMode = modeChanged && key.Section == "Twitch" && key.Key is "bAlternateVoteNumbers" or "bRandomVoteNumbers";
+				if (!a_writeAll && !writeMode && _loaded.TryGetValue(key, out var original) && original == value) {
 					continue;
 				}
 				if (value == null) {

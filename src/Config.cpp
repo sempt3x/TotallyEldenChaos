@@ -207,6 +207,8 @@ namespace Chaos
 					randomEffectOption = ParseBool(value).value_or(randomEffectOption);
 				} else if (key == "balternatevotenumbers") {
 					alternateVoteNumbers = ParseBool(value).value_or(alternateVoteNumbers);
+				} else if (key == "brandomvotenumbers") {
+					randomVoteNumbers = ParseBool(value).value_or(randomVoteNumbers);
 				} else if (key == "bchatmessages") {
 					chatMessages = ParseBool(value).value_or(chatMessages);
 				} else if (key == "bchatwinnermessage") {
@@ -236,6 +238,10 @@ namespace Chaos
 					showEffectList = ParseBool(value).value_or(showEffectList);
 				} else if (key == "bshowvotepanel") {
 					showVotePanel = ParseBool(value).value_or(showVotePanel);
+				} else if (key == "bvotepanelright") {
+					votePanelRight = ParseBool(value).value_or(votePanelRight);
+				} else if (key == "bshowvotedetails") {
+					showVoteDetails = ParseBool(value).value_or(showVoteDetails);
 				} else if (key == "bshoweffectbanner") {
 					showEffectBanner = ParseBool(value).value_or(showEffectBanner);
 				} else if (key == "saccentcolor") {
@@ -276,7 +282,7 @@ namespace Chaos
 			logger::info("Twitch voting: channel #{}, {} voting{}{}", twitchChannel,
 				proportionalVoting ? "proportional" : "majority",
 				randomEffectOption ? ", random-effect option" : "",
-				alternateVoteNumbers ? ", alternating numbers" : "");
+				randomVoteNumbers ? ", random numbers" : alternateVoteNumbers ? ", alternating numbers" : ", fixed numbers");
 		} else {
 			logger::info("Twitch voting off ({})", twitchEnabled ? "no channel set" : "disabled");
 		}

@@ -81,6 +81,7 @@ namespace Chaos
 
 	void Controller::Init()
 	{
+		const CrashLog::Scope step("Registering effects");
 		const auto& config = Config::Get();
 
 		_effects = CreateAllEffects();
@@ -107,6 +108,8 @@ namespace Chaos
 		_streamerMode = config.streamerMode;
 		_wantSpiritAsh = config.spiritAshAnywhere;
 		_wantNoMimic = config.noMimic;
+		CrashLog::Event(std::format("HUD: {}, scale {:.2f}, voting {}", _streamerMode ? "OBS only" : "in game",
+			config.uiScale, !config.VotingEnabled() || !config.showVotePanel ? "hidden" : config.votePanelRight ? "right" : "left"));
 		logger::info("{} effects registered, {} enabled, {} unavailable in this game version", _effects.size(), enabled, unavailable);
 
 		if (config.ChatMessagesEnabled()) {
@@ -156,6 +159,7 @@ namespace Chaos
 	void Controller::RunStream()
 	{
 		::SetThreadDescription(::GetCurrentThread(), L"TotallyEldenChaos OBS");
+		const CrashLog::Scope step("OBS update");
 		bool live = false;
 		int failures = 0;
 		for (;;) {
@@ -216,6 +220,7 @@ namespace Chaos
 
 	void Controller::Update(float a_delta)
 	{
+		const CrashLog::Scope step("Game update");
 		bool triggerNow = false;
 		bool triggerTest = false;
 		bool reset = false;
@@ -228,7 +233,7 @@ namespace Chaos
 		const bool  timerPaused = !inWorld || dead;
 
 		if (inWorld != _lastInWorld) {
-			logger::info("State: player {}", inWorld ? "loaded" : "not loaded (title or loading screen)");
+			CrashLog::Event(inWorld ? "Player loaded" : "Player not loaded (title or loading screen)");
 			_lastInWorld = inWorld;
 			_bellTimer = 0.0f;  // maybe another character
 			_bellGiven = _bellDone = false;
@@ -318,7 +323,7 @@ namespace Chaos
 	void Controller::ToggleStreamerMode()
 	{
 		_streamerMode = !_streamerMode;
-		logger::info("HUD: {}", _streamerMode ? "OBS only" : "in game");
+		CrashLog::Event(_streamerMode ? "HUD: OBS only" : "HUD: in game");
 	}
 
 	// ---------------------------------------------------------------------
@@ -418,7 +423,10 @@ namespace Chaos
 			}
 		}
 		a_state = a_on && ok;
-		logger::info("Toggle '{}': {}{}", a_nameEn, a_state ? "on" : "off", ok ? "" : std::format(" (failed: {})", error));
+		CrashLog::Event(std::format("Toggle '{}': {}", a_nameEn, !ok ? "failed" : a_state ? "on" : "off"));
+		if (!ok) {
+			logger::warn("Toggle '{}' failed: {}", a_nameEn, error);
+		}
 		if (a_announce || !ok) {
 			Toast(std::string(Tr(a_name, a_nameEn)),
 				!ok   ? std::string(Tr("Nicht verfügbar in dieser Spielversion", "Not available in this game version")) :
@@ -575,21 +583,26 @@ namespace Chaos
 			}
 		}
 
+		const auto serial = _nextSerial++;
+		CrashLog::Event(std::format("Starting #{} {}", serial, a_effect->Info().id));
 		if (!Guarded(a_effect, "Start", [&] { a_effect->Start(); })) {
+			CrashLog::Event(std::format("Start failed for #{} {}", serial, a_effect->Info().id));
 			return false;
 		}
 		const float duration = a_effect->IsTimed() ? a_effect->duration : Config::Get().instantDisplayTime;
-		_active.insert(_active.begin(), ActiveEffect{ a_effect, _nextSerial++, duration, duration });
+		_active.insert(_active.begin(), ActiveEffect{ a_effect, serial, duration, duration });
 		_lastEffect = a_effect;
 		_lastStart[a_effect] = std::chrono::steady_clock::now();
 		++_triggerCount;
-		logger::info("Effect: {} ({}, {:.0f}s), {} timed running", a_effect->Info().id, a_effect->Name(), a_effect->IsTimed() ? duration : 0.0f,
-			std::ranges::count_if(_active, [](const ActiveEffect& a) { return a.effect->IsTimed(); }));
+		CrashLog::Event(std::format("Started #{} {} ({:.1f}s, {} in list)", serial, a_effect->Info().id,
+			a_effect->IsTimed() ? duration : 0.0f, _active.size()));
 		return true;
 	}
 
 	void Controller::StopEffect(ActiveEffect& a_active)
 	{
+		CrashLog::Event(std::format("{} #{} {}", a_active.effect->IsTimed() ? "Stopping" : "Removing from HUD",
+			a_active.serial, a_active.effect->Info().id));
 		if (a_active.effect->IsTimed()) {
 			Guarded(a_active.effect, "Stop", [&] { a_active.effect->Stop(); });
 		}
@@ -598,7 +611,7 @@ namespace Chaos
 	void Controller::SetEnabled(bool a_enabled)
 	{
 		_enabled = a_enabled;
-		logger::info("Chaos {}", _enabled ? "resumed" : "paused");
+		CrashLog::Event(_enabled ? "Chaos resumed" : "Chaos paused");
 		if (_enabled) {
 			const int seconds = static_cast<int>(std::ceil(std::max(0.0f, Config::Get().effectInterval - _timer)));
 			Toast(std::string(Tr("Das Chaos geht weiter", "Chaos resumes")), TrFormat("Nächster Effekt in {} s", "Next effect in {} s", seconds));
@@ -626,7 +639,8 @@ namespace Chaos
 
 	void Controller::Reset()
 	{
-		logger::info("Reset: all effects stopped, cooldowns cleared");
+		const CrashLog::Scope step("Reset");
+		CrashLog::Event("Reset: stopping all effects and clearing cooldowns");
 		StopAll();
 		_lastStart.clear();
 		_timer = 0.0f;
@@ -660,17 +674,17 @@ namespace Chaos
 			options.push_back(nullptr);
 		}
 
-		const auto count = static_cast<int>(options.size());
 		_vote.id = ++_voteRounds;
 		_vote.options = std::move(options);
-		_vote.firstNumber = config.alternateVoteNumbers && _vote.id % 2 == 0 ? count + 1 : 1;
+		const auto mode = config.randomVoteNumbers ? VoteNumberMode::kRandom :
+		                  config.alternateVoteNumbers ? VoteNumberMode::kAlternating : VoteNumberMode::kFixed;
+		_vote.numbers = VoteBox::Get().Open(_vote.options.size(), config.randomEffectOption ? 4 : 3, mode);
 		_vote.open = true;
-		VoteBox::Get().Open(_vote.options.size(), _vote.firstNumber);
 
 		std::string names;
 		for (std::size_t i = 0; i < _vote.options.size(); ++i) {
 			const auto option = _vote.options[i];
-			names += std::format("{}{}={}", i ? ", " : "", _vote.firstNumber + static_cast<int>(i), option ? option->Info().id : "random"sv);
+			names += std::format("{}{}={}", i ? ", " : "", _vote.numbers[i], option ? option->Info().id : "random"sv);
 		}
 		logger::info("Vote #{}: {}", _vote.id, names);
 
@@ -678,7 +692,7 @@ namespace Chaos
 			std::string message{ Tr("Chaos-Abstimmung:", "Chaos vote:") };
 			for (std::size_t i = 0; i < _vote.options.size(); ++i) {
 				const auto option = _vote.options[i];
-				message += std::format("{}{} = {}", i == 0 ? " " : " | ", _vote.firstNumber + static_cast<int>(i),
+				message += std::format("{}{} = {}", i == 0 ? " " : " | ", _vote.numbers[i],
 					option ? option->Name() : Tr("Zufälliger Effekt", "Random effect"));
 			}
 			message += Tr(" – schreibt die Zahl in den Chat!", " – type the number in chat!");
@@ -775,6 +789,7 @@ namespace Chaos
 	{
 		_vote.open = false;
 		_vote.options.clear();
+		_vote.numbers.clear();
 		VoteBox::Get().Close();
 	}
 
@@ -829,7 +844,7 @@ namespace Chaos
 			for (std::size_t i = 0; i < _vote.options.size(); ++i) {
 				const auto option = _vote.options[i];
 				vote.options.push_back(HUDVoteOption{
-					_vote.firstNumber + static_cast<int>(i),
+					_vote.numbers[i],
 					std::string(option ? option->Name() : Tr("Zufälliger Effekt", "Random effect")),
 					i < tally.counts.size() ? tally.counts[i] : 0 });
 			}

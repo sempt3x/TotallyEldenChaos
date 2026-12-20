@@ -1,6 +1,5 @@
 #include "Config.h"
 #include "Controller.h"
-#include "CrashLog.h"
 #include "Game/GameFunctions.h"
 #include "Game/JsonFile.h"
 #include "Game/Patches.h"
@@ -129,8 +128,6 @@ namespace Chaos
 	void AddEnemyEffects(EffectList&) {}
 	void AddStatEffects(EffectList&) {}
 	void AddWorldEffects(EffectList&) {}
-	CrashLog::Scope::Scope(const char*, std::string_view) noexcept {}
-	CrashLog::Scope::~Scope() = default;
 	TwitchChat& TwitchChat::Get() { static TwitchChat chat; return chat; }
 	TwitchChat::Status TwitchChat::GetStatus() const { return {}; }
 	bool TwitchChat::QueueMessage(std::string a_message) { messages.push_back(std::move(a_message)); return true; }
@@ -267,7 +264,9 @@ namespace Chaos
 		frame.lastEffect = "Test";
 		frame.triggerAge = 0.1f;
 		config.showEffectBanner = true;
+		config.votePanelRight = config.showVoteDetails = true;
 		auto data = read();
+		Check(data.at("vote").at("right") && data.at("vote").at("details"), "OBS vote settings lost");
 		Check(data.at("visible") && data.at("vote").at("total") == 2 &&
 			data.at("vote").at("options").at(1).at("votes") == 2, "Wrong OBS tally");
 		Check(!data.dump().contains("private-test-value") && data.at("entries").back().at("remaining") == 6 &&

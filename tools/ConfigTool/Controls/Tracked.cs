@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace ChaosConfig.Controls
 {
 	/// <summary>
-	/// Letter-spaced capitals, the way Elden Ring's menus write headings and menu entries.
+	/// Letter-spaced capitals for headings and menu entries.
 	/// WPF's TextBlock has no letter spacing, so this draws the text glyph by glyph.
 	/// Screen readers get the text as written (not upper-cased, no spacing).
 	/// </summary>

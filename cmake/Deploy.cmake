@@ -3,7 +3,7 @@
 #   <mod>/TotallyEldenChaos/TotallyEldenChaos.pdb
 #   <mod>/TotallyEldenChaos/TotallyEldenChaos.ini          (only copied if missing, so your edits survive)
 #   <mod>/TotallyEldenChaos/offsets.json, teleports.json  (only copied if missing, they can be edited by hand)
-#   <mod>/TotallyEldenChaos/Fonts/                        (Cinzel, EB Garamond, OFL.txt)
+#   <mod>/TotallyEldenChaos/Fonts/                        (Barlow Condensed, Barlow Semi Condensed, OFL.txt)
 #   <mod>/TotallyEldenChaos/TotallyEldenChaos-Konfig.exe  (config tool, if it was built)
 #   <mod>/TotallyEldenChaos/LICENSE.txt, THIRD-PARTY-NOTICES.md (+ DOTNET-*.txt with the config tool)
 

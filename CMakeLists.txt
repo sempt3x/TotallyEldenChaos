@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 project(
 	TotallyEldenChaos
-	VERSION 0.4.0
+	VERSION 0.5.0
 	LANGUAGES CXX
 )
 
@@ -112,6 +112,9 @@ add_dependencies(${PROJECT_NAME}_package ${PROJECT_NAME})
 add_executable(ChaosTests EXCLUDE_FROM_ALL
 	tests/ChaosTests.cpp
 	tests/ControllerTests.cpp
+	tests/CrashLogTests.cpp
+	src/CrashLog.cpp
+	src/Log.cpp
 	src/Config.cpp
 	src/Controller.cpp
 	src/Effects/Effect.cpp
@@ -122,6 +125,7 @@ add_executable(ChaosTests EXCLUDE_FROM_ALL
 	src/Game/Offsets.cpp
 	src/Game/Patches.cpp
 	src/Game/Teleports.cpp
+	src/HUD.cpp
 	src/Hotkey.cpp
 	src/Rng.cpp
 	src/StreamOverlay.cpp
@@ -133,4 +137,4 @@ target_precompile_headers(ChaosTests PRIVATE src/PCH.h)
 target_compile_definitions(ChaosTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE
 	TEC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/TotallyEldenChaos")
 target_compile_options(ChaosTests PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus /Zc:preprocessor)
-target_link_libraries(ChaosTests PRIVATE spdlog::spdlog nlohmann_json::nlohmann_json)
+target_link_libraries(ChaosTests PRIVATE spdlog::spdlog nlohmann_json::nlohmann_json imgui::imgui dbghelp.lib)

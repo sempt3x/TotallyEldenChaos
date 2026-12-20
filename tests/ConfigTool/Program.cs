@@ -35,6 +35,12 @@ try {
 	Check(!config.StreamerMode && config.HotkeyStreamerMode == "Strg+F10", "Wrong streamer defaults for old INIs");
 	Check(config.AllEffects.Single(e => e.Info.Id == "runes.gift").Weight == 2000, "Large weight truncated");
 
+	Check(config.Scale == 1.2 && config.AccentColor == "C9A962" && config.VotePanelLeft && !config.ShowVoteDetails, "HUD defaults");
+	Check(config.FixedVoteNumbers, "Unexpected number mode for an old INI");
+	config.VotePanelRight = true;
+	config.AccentColor = "#E8E3D6";
+	config.ShowVoteDetails = true;
+	config.RandomVoteNumbers = true;
 	config.Channel = "";
 	config.ShowTimerBar = false;
 	config.StreamerMode = true;
@@ -45,6 +51,8 @@ try {
 	ini.Save(path);
 	ini = IniFile.Load(path);
 	config.Load(ini);
+	Check(!config.VotePanelLeft && config.ShowVoteDetails && config.RandomVoteNumbers && !config.FixedVoteNumbers, "Voting settings lost");
+	Check(config.AccentColor == "E8E3D6", "Existing HUD color lost");
 	Check(config.BackupsToKeep == 50 && ini.Get("Effects", "runes.gift") == "2100", "External edit overwritten");
 	Check(!config.ShowTimerBar && config.Channel == "" && config.Validate() == null, "Cleared channel invalid");
 	Check(config.StreamerMode && config.GetHotkey("StreamerMode") == "Shift+F6", "Streamer settings lost");
@@ -57,6 +65,14 @@ try {
 	ini.Save(path);
 	Check(ini.Get("Durations", "player.god_mode") == null, "Reset kept obsolete duration");
 	Check(File.ReadAllText(path).Contains("sChannel = again ; keep this"), "Comment lost or spacing changed");
+	ini.Set("Twitch", "bAlternateVoteNumbers", "true");
+	config.Load(ini);
+	Check(config.RandomVoteNumbers && !config.AlternateVoteNumbers, "Random mode must take priority");
+	config.FixedVoteNumbers = true;
+	config.VotePanelLeft = true;
+	config.Save(ini);
+	config.Load(ini);
+	Check(config.FixedVoteNumbers && config.VotePanelLeft, "Unable to reset number mode and vote position");
 	Console.WriteLine("INI and configuration model tests passed");
 } finally {
 	File.Delete(path);

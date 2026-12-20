@@ -36,6 +36,7 @@ namespace Chaos
 		bool        proportionalVoting{ false };   // false: most votes wins, true: chance = share of votes
 		bool        randomEffectOption{ false };   // adds "Zufälliger Effekt" as an extra option
 		bool        alternateVoteNumbers{ false };  // every other vote uses 4-6 so late votes don't count for the wrong round
+		bool        randomVoteNumbers{ false };    // random digits excluding the last round, overrides alternation
 		bool        chatMessages{ false };         // post vote options into chat (needs a login)
 		bool        chatWinnerMessage{ true };     // also post the winner
 		std::string clientId{ "j9cmefqswt6ukk7caoy63k2ffbvixg" };  // Client ID of the mod's Twitch application (public, not a secret)
@@ -46,15 +47,17 @@ namespace Chaos
 
 		// [UI]
 		bool          streamerMode{ false };
-		float         uiScale{ 1.0f };
+		float         uiScale{ 1.2f };
 		std::string   fontFile;  // empty = the mod's own fonts (Fonts folder next to the DLL)
 		bool          showTimerBar{ true };
 		bool          showEffectList{ true };
 		bool          showVotePanel{ true };
-		bool          showEffectBanner{ false };  // big golden banner when an effect starts ("Effect activated")
+		bool          votePanelRight{ false };
+		bool          showVoteDetails{ false };
+		bool          showEffectBanner{ false };
 		std::uint32_t accentColor{ kDefaultAccent };  // RRGGBB
 
-		static constexpr std::uint32_t kDefaultAccent{ 0xC9A962 };  // the gold of Elden Ring's menus
+		static constexpr std::uint32_t kDefaultAccent{ 0xC9A962 };  // Elden Ring gold
 
 		// [Toggles] permanent changes while the game runs
 		bool spiritAshAnywhere{ false };

@@ -1,6 +1,7 @@
 #include "Overlay.h"
 
 #include "Controller.h"
+#include "CrashLog.h"
 #include "HUD.h"
 
 #include <Windows.h>
@@ -339,6 +340,7 @@ namespace Chaos::Overlay
 			{
 				std::scoped_lock lock(g_renderLock);
 				try {
+					const CrashLog::Scope step("Drawing HUD");
 					RenderFrame(a_swapChain);
 				} catch (...) {  // /EHa: also access violations
 					logger::critical("Overlay: rendering failed, the HUD is switched off");

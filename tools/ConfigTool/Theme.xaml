@@ -2,80 +2,76 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="clr-namespace:ChaosConfig.Controls">
 
-    <!--
-        The look of Elden Ring's own menus: a warm, almost black background with a faint glow from above,
-        cream serif text, headings in wide capitals, gold for what is chosen. The selected entry is a soft
-        light band framed by thin golden lines that fade out at both ends; a diamond is the only ornament.
-        Fonts: Cinzel (titles) and EB Garamond (text), both SIL Open Font License.
-    -->
+    <!-- Barlow (SIL Open Font License) -->
+    <FontFamily x:Key="UiFont">./Fonts/#Barlow Semi Condensed, Segoe UI</FontFamily>
+    <FontFamily x:Key="TitleFont">./Fonts/#Barlow Condensed, Segoe UI</FontFamily>
 
-    <FontFamily x:Key="UiFont">./Fonts/#EB Garamond, Georgia</FontFamily>
-    <FontFamily x:Key="TitleFont">./Fonts/#Cinzel, Georgia</FontFamily>
-
-    <SolidColorBrush x:Key="TextBright" Color="#F4EEDC" />
-    <SolidColorBrush x:Key="Text" Color="#DAD2BC" />
-    <SolidColorBrush x:Key="Muted" Color="#978F7B" />
-    <SolidColorBrush x:Key="Dim" Color="#5F594C" />
+    <!-- Elden Ring menu palette. Keep the text ivory and reserve gold for headings and controls. -->
+    <SolidColorBrush x:Key="TextBright" Color="#F7F1DE" />
+    <SolidColorBrush x:Key="Text" Color="#E2D9C1" />
+    <SolidColorBrush x:Key="Muted" Color="#B7AE98" />
+    <SolidColorBrush x:Key="Dim" Color="#857D6B" />
     <SolidColorBrush x:Key="Gold" Color="#C9A962" />
-    <SolidColorBrush x:Key="GoldBright" Color="#E9D49C" />
-    <SolidColorBrush x:Key="Line" Color="#4A4031" />
-    <SolidColorBrush x:Key="LineSoft" Color="#2A251D" />
-    <SolidColorBrush x:Key="Danger" Color="#D06A54" />
+    <SolidColorBrush x:Key="GoldBright" Color="#F2D58A" />
+    <SolidColorBrush x:Key="Line" Color="#584D35" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#88744A" />
+    <SolidColorBrush x:Key="Danger" Color="#E78067" />
     <SolidColorBrush x:Key="Ok" Color="#A7B97C" />
-    <SolidColorBrush x:Key="Warn" Color="#DDBF78" />
-    <SolidColorBrush x:Key="InputBg" Color="#0B0A08" />
-    <SolidColorBrush x:Key="DialogBg" Color="#F50B0A08" />
-    <SolidColorBrush x:Key="FrameLine" Color="#80C9A962" />
-    <SolidColorBrush x:Key="PanelBg" Color="#47000000" />
+    <SolidColorBrush x:Key="Warn" Color="#F0B369" />
+    <SolidColorBrush x:Key="InputBg" Color="#0B0B08" />
+    <SolidColorBrush x:Key="DialogBg" Color="#FA12120D" />
+    <SolidColorBrush x:Key="FrameLine" Color="#90C9A962" />
+    <SolidColorBrush x:Key="PanelBg" Color="#66070604" />
+    <SolidColorBrush x:Key="FooterBg" Color="#F20B0B08" />
+    <SolidColorBrush x:Key="ButtonHover" Color="#26C9A962" />
+    <SolidColorBrush x:Key="ButtonPressed" Color="#40C9A962" />
 
     <BooleanToVisibilityConverter x:Key="BoolToVisible" />
 
-    <!-- the window: warm black, lit a little from the top like the game's menus over the darkened world -->
-    <RadialGradientBrush x:Key="WindowBg" Center="0.5,0.0" GradientOrigin="0.5,0.0" RadiusX="1.0" RadiusY="0.95">
-        <GradientStop Color="#2A251C" Offset="0" />
-        <GradientStop Color="#15130F" Offset="0.5" />
-        <GradientStop Color="#080706" Offset="1" />
+    <!-- Warm light above a dark, olive-black background. -->
+    <RadialGradientBrush x:Key="WindowBg" Center="0.5,0.05" GradientOrigin="0.5,0.0" RadiusX="0.95" RadiusY="0.9">
+        <GradientStop Color="#332E20" Offset="0" />
+        <GradientStop Color="#191A13" Offset="0.55" />
+        <GradientStop Color="#0B0B08" Offset="1" />
     </RadialGradientBrush>
 
-    <!-- golden lines: solid at the left fading out, or fading in and out -->
+    <!-- lines: solid at the left fading out, or fading in and out -->
     <LinearGradientBrush x:Key="FadeLine" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#B3C9A962" Offset="0" />
+        <GradientStop Color="#BAC9A962" Offset="0" />
         <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FadeLineSoft" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#26C9A962" Offset="0" />
+        <GradientStop Color="#31C9A962" Offset="0" />
         <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FadeBoth" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00C9A962" Offset="0" />
-        <GradientStop Color="#A6C9A962" Offset="0.5" />
+        <GradientStop Color="#9AC9A962" Offset="0.5" />
         <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FadeIn" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00C9A962" Offset="0" />
-        <GradientStop Color="#CCC9A962" Offset="1" />
+        <GradientStop Color="#D9C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FadeOut" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#CCC9A962" Offset="0" />
+        <GradientStop Color="#D9C9A962" Offset="0" />
         <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FadeDown" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#00C9A962" Offset="0" />
-        <GradientStop Color="#40C9A962" Offset="0.5" />
+        <GradientStop Color="#54C9A962" Offset="0.5" />
         <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
 
-    <!-- the selected entry of an Elden Ring menu: a warm light band, brightest left of center, fading to both sides -->
+    <!-- A gold wash that fades toward the content. -->
     <LinearGradientBrush x:Key="SelectBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#00E9D49C" Offset="0" />
-        <GradientStop Color="#2EE9D49C" Offset="0.3" />
-        <GradientStop Color="#14E9D49C" Offset="0.7" />
-        <GradientStop Color="#00E9D49C" Offset="1" />
+        <GradientStop Color="#42C9A962" Offset="0" />
+        <GradientStop Color="#20C9A962" Offset="0.55" />
+        <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="HoverBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#00E9D49C" Offset="0" />
-        <GradientStop Color="#12E9D49C" Offset="0.3" />
-        <GradientStop Color="#00E9D49C" Offset="1" />
+        <GradientStop Color="#19C9A962" Offset="0" />
+        <GradientStop Color="#00C9A962" Offset="1" />
     </LinearGradientBrush>
 
     <!-- ============================================================ Ornament: line, diamond, line -->
@@ -83,7 +79,7 @@
     <Style x:Key="Ornament" TargetType="Control">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="Height" Value="13" />
+        <Setter Property="Height" Value="11" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Control">
@@ -94,8 +90,8 @@
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
                         <Rectangle Height="1" VerticalAlignment="Center" Fill="{StaticResource FadeIn}" />
-                        <Grid Grid.Column="1" Width="13" Height="13" Margin="9,0">
-                            <Rectangle Width="8" Height="8" Stroke="#E6C9A962" StrokeThickness="1" RenderTransformOrigin="0.5,0.5">
+                        <Grid Grid.Column="1" Width="11" Height="11" Margin="8,0">
+                            <Rectangle Width="7" Height="7" Stroke="{StaticResource Gold}" StrokeThickness="1" RenderTransformOrigin="0.5,0.5">
                                 <Rectangle.RenderTransform>
                                     <RotateTransform Angle="45" />
                                 </Rectangle.RenderTransform>
@@ -115,42 +111,38 @@
 
     <!-- ============================================================ Buttons -->
 
-    <!-- capitals in Cinzel in a thin dark-gold frame; lit gold with the soft band when chosen -->
+    <!-- Buttons use a thin bronze frame that brightens on focus. -->
     <Style TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="#66000000" />
-        <Setter Property="BorderBrush" Value="#6B5A3C" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16,7" />
         <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="14.5" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
-                        <Grid>
-                            <Rectangle x:Name="lit" Fill="{StaticResource SelectBrush}" Opacity="0" />
-                            <c:Tracked x:Name="t" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Spacing="1.8"
-                                       Margin="{TemplateBinding Padding}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
-                        </Grid>
+                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <c:Tracked x:Name="t" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Spacing="1.6"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Gold}" />
-                            <Setter TargetName="lit" Property="Opacity" Value="1" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource ButtonHover}" />
                             <Setter TargetName="t" Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldBright}" />
-                            <Setter TargetName="lit" Property="Opacity" Value="1" />
                             <Setter TargetName="t" Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="b" Property="Background" Value="#33C9A962" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource ButtonPressed}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.35" />
@@ -164,7 +156,7 @@
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Foreground" Value="{StaticResource GoldBright}" />
         <Setter Property="BorderBrush" Value="{StaticResource Gold}" />
-        <Setter Property="Background" Value="#1FC9A962" />
+        <Setter Property="Background" Value="{StaticResource ButtonHover}" />
         <Setter Property="Padding" Value="22,8" />
     </Style>
 
@@ -178,13 +170,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="#66000000" BorderBrush="#6B5A3C" BorderThickness="1" SnapsToDevicePixels="True">
+                    <Border x:Name="b" Background="Transparent" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Gold}" />
-                            <Setter TargetName="b" Property="Background" Value="#1FC9A962" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource ButtonHover}" />
                             <Setter Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -200,22 +192,23 @@
         </Setter>
     </Style>
 
-    <!-- a hotkey: drawn like the key icons of the game's button hints (dark plate, thin golden frame, cream capitals) -->
+    <!-- Hotkey button -->
     <Style x:Key="KeyButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource TextBright}" />
-        <Setter Property="Background" Value="#0B0A08" />
-        <Setter Property="BorderBrush" Value="#8C7447" />
+        <Setter Property="Background" Value="{StaticResource InputBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
         <Setter Property="MinWidth" Value="180" />
         <Setter Property="Height" Value="32" />
         <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
-        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
-                            CornerRadius="3" Padding="14,0" SnapsToDevicePixels="True">
+                            CornerRadius="4" Padding="14,0" SnapsToDevicePixels="True">
                         <c:Tracked Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Spacing="1.5" Upper="True"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
                     </Border>
@@ -233,7 +226,7 @@
         </Setter>
     </Style>
 
-    <!-- footer like the game's button hints: a key icon (Tag) and the action -->
+    <!-- Footer actions with an optional key label. -->
     <Style x:Key="BarButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
@@ -244,17 +237,23 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Rectangle x:Name="lit" Fill="{StaticResource SelectBrush}" Opacity="0" />
-                        <Rectangle x:Name="top" Fill="{StaticResource FadeBoth}" Opacity="0" Height="1" VerticalAlignment="Top" />
                         <Rectangle x:Name="glow" Fill="{StaticResource FadeBoth}" Opacity="0" Height="1" VerticalAlignment="Bottom" />
+                        <Rectangle x:Name="lit" Opacity="0">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#2AC9A962" Offset="0" />
+                                    <GradientStop Color="#00C9A962" Offset="1" />
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
                         <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
-                            <Border x:Name="key" BorderBrush="#A68A55" BorderThickness="1" CornerRadius="3" Background="#0B0A08"
+                            <Border x:Name="key" BorderBrush="{StaticResource Gold}" BorderThickness="1" CornerRadius="3" Background="{StaticResource InputBg}"
                                     Padding="6,2,6,3" Margin="0,0,10,0" VerticalAlignment="Center">
-                                <c:Tracked Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Spacing="1" FontSize="11"
+                                <c:Tracked Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Spacing="1" FontSize="12" FontWeight="Medium"
                                            Foreground="{StaticResource TextBright}" />
                             </Border>
-                            <c:Tracked x:Name="label" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Spacing="2.4" FontSize="15.5"
-                                       Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                            <c:Tracked x:Name="label" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Spacing="2.5" FontSize="17"
+                                       FontWeight="Medium" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -264,17 +263,15 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="label" Property="Foreground" Value="{StaticResource GoldBright}" />
                             <Setter TargetName="glow" Property="Opacity" Value="1" />
-                            <Setter TargetName="top" Property="Opacity" Value="1" />
                             <Setter TargetName="lit" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="label" Property="Foreground" Value="{StaticResource GoldBright}" />
                             <Setter TargetName="glow" Property="Opacity" Value="1" />
-                            <Setter TargetName="top" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="lit" Property="Opacity" Value="1" />
-                            <Setter TargetName="key" Property="Background" Value="#40C9A962" />
+                            <Setter TargetName="key" Property="Background" Value="{StaticResource ButtonPressed}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.35" />
@@ -299,11 +296,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="b" Property="Background" Value="#26C9A962" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource ButtonHover}" />
                             <Setter Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="b" Property="Background" Value="#40C9A962" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource ButtonPressed}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -320,11 +317,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="b" Property="Background" Value="#9E2A1E" />
+                            <Setter TargetName="b" Property="Background" Value="#B3231A" />
                             <Setter Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="b" Property="Background" Value="#7A2017" />
+                            <Setter TargetName="b" Property="Background" Value="#8C1C15" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -332,31 +329,23 @@
         </Setter>
     </Style>
 
-    <!-- a color swatch: a small diamond, like the markers on the game's map -->
     <Style x:Key="SwatchButton" TargetType="Button">
-        <Setter Property="Width" Value="26" />
-        <Setter Property="Height" Value="26" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid Background="Transparent">
-                        <Rectangle x:Name="b" Width="16" Height="16" Fill="{TemplateBinding Background}" Stroke="#6B5A3C" StrokeThickness="1"
-                                   RenderTransformOrigin="0.5,0.5">
-                            <Rectangle.RenderTransform>
-                                <RotateTransform Angle="45" />
-                            </Rectangle.RenderTransform>
-                        </Rectangle>
-                    </Grid>
+                    <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="b" Property="Stroke" Value="{StaticResource TextBright}" />
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldBright}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="b" Property="Stroke" Value="{StaticResource TextBright}" />
-                            <Setter TargetName="b" Property="StrokeThickness" Value="2" />
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldBright}" />
+                            <Setter TargetName="b" Property="BorderThickness" Value="2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -366,7 +355,7 @@
 
     <!-- ============================================================ CheckBox / RadioButton -->
 
-    <!-- a small square in a thin golden frame, a gold square inside when on -->
+    <!-- A gold square indicates a checked box. -->
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -379,7 +368,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="box" Width="18" Height="18" BorderBrush="#7D6A47" BorderThickness="1"
+                        <Border x:Name="box" Width="18" Height="18" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1"
                                 Background="{StaticResource InputBg}" VerticalAlignment="Center" SnapsToDevicePixels="True">
                             <Rectangle x:Name="mark" Width="10" Height="10" Fill="{StaticResource Gold}" Visibility="Collapsed" />
                         </Border>
@@ -395,7 +384,7 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource GoldBright}" />
-                            <Setter TargetName="box" Property="Background" Value="#1F1A12" />
+                            <Setter TargetName="box" Property="Background" Value="#292415" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource GoldBright}" />
@@ -410,7 +399,6 @@
         </Setter>
     </Style>
 
-    <!-- a diamond, filled gold when chosen -->
     <Style TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -425,7 +413,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid Width="20" Height="20" VerticalAlignment="Center">
-                            <Rectangle x:Name="frame" Width="12" Height="12" Stroke="#7D6A47" StrokeThickness="1"
+                            <Rectangle x:Name="frame" Width="12" Height="12" Stroke="{StaticResource ControlBorder}" StrokeThickness="1"
                                        Fill="{StaticResource InputBg}" RenderTransformOrigin="0.5,0.5">
                                 <Rectangle.RenderTransform>
                                     <RotateTransform Angle="45" />
@@ -463,16 +451,16 @@
     <!-- ============================================================ TextBox -->
 
     <Style TargetType="TextBox">
-        <Setter Property="Foreground" Value="{StaticResource TextBright}" />
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="Background" Value="{StaticResource InputBg}" />
         <Setter Property="BorderBrush" Value="{StaticResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8,4" />
-        <Setter Property="FontSize" Value="15.5" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="FontSize" Value="14.5" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="CaretBrush" Value="{StaticResource GoldBright}" />
         <Setter Property="SelectionBrush" Value="{StaticResource Gold}" />
-        <Setter Property="SelectionOpacity" Value="0.35" />
+        <Setter Property="SelectionOpacity" Value="0.3" />
         <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -484,7 +472,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="b" Property="BorderBrush" Value="#8C7447" />
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource ControlBorder}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldBright}" />
@@ -493,7 +481,7 @@
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Danger}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.3" />
+                            <Setter Property="Opacity" Value="0.35" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -501,7 +489,7 @@
         </Setter>
     </Style>
 
-    <!-- ============================================================ Slider: like the game's settings, a thin bar and a small diamond -->
+    <!-- ============================================================ Slider: a thin line and a narrow marker -->
 
     <Style x:Key="SliderFill" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False" />
@@ -510,14 +498,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
                     <Border Background="Transparent">
-                        <Border Height="3" VerticalAlignment="Center">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#7A6334" Offset="0" />
-                                    <GradientStop Color="#D9BC76" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                        <Border Height="2" Background="{StaticResource Gold}" VerticalAlignment="Center" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -531,7 +512,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
                     <Border Background="Transparent">
-                        <Border Height="1" Background="#4A4031" VerticalAlignment="Center" />
+                        <Border Height="1" Background="{StaticResource Line}" VerticalAlignment="Center" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -542,23 +523,16 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Grid Width="16" Height="22" Background="Transparent">
-                        <Rectangle x:Name="d" Width="9" Height="9" Fill="{StaticResource GoldBright}" Stroke="#000000" StrokeThickness="1"
-                                   RenderTransformOrigin="0.5,0.5">
-                            <Rectangle.RenderTransform>
-                                <RotateTransform Angle="45" />
-                            </Rectangle.RenderTransform>
-                        </Rectangle>
+                    <Grid Width="14" Height="22" Background="Transparent">
+                        <Rectangle x:Name="d" Width="5" Height="16" Fill="{StaticResource GoldBright}" Stroke="{StaticResource InputBg}" StrokeThickness="1" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="d" Property="Width" Value="11" />
-                            <Setter TargetName="d" Property="Height" Value="11" />
+                            <Setter TargetName="d" Property="Width" Value="7" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="d" Property="Width" Value="11" />
-                            <Setter TargetName="d" Property="Height" Value="11" />
-                            <Setter TargetName="d" Property="Fill" Value="{StaticResource TextBright}" />
+                            <Setter TargetName="d" Property="Width" Value="7" />
+                            <Setter TargetName="d" Property="Height" Value="18" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -618,10 +592,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="t" Background="#59C9A962" Width="3" />
+                    <Border x:Name="t" Background="{StaticResource FrameLine}" Width="3" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="t" Property="Background" Value="#B3C9A962" />
+                            <Setter TargetName="t" Property="Background" Value="{StaticResource Gold}" />
                             <Setter TargetName="t" Property="Width" Value="5" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
@@ -670,8 +644,8 @@
         <Setter Property="Background" Value="{StaticResource DialogBg}" />
         <Setter Property="BorderBrush" Value="{StaticResource FrameLine}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="14.5" />
-        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Padding" Value="9,5" />
     </Style>
 
     <!-- ============================================================ Navigation (TabControl, menu on the left) -->
@@ -684,16 +658,10 @@
                 <ControlTemplate TargetType="TabControl">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="236" />
+                            <ColumnDefinition Width="230" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid>
-                            <Grid.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#59000000" Offset="0" />
-                                    <GradientStop Color="#26000000" Offset="1" />
-                                </LinearGradientBrush>
-                            </Grid.Background>
                             <StackPanel IsItemsHost="True" Margin="0,22,0,0" KeyboardNavigation.TabNavigation="Once"
                                         KeyboardNavigation.DirectionalNavigation="Cycle" />
                             <Rectangle Width="1" HorizontalAlignment="Right" Fill="{StaticResource FadeDown}" />
@@ -706,7 +674,7 @@
         </Setter>
     </Style>
 
-    <!-- a menu entry: muted capitals; the chosen one is lit with the warm band, thin golden lines and a small diamond -->
+    <!-- Frame the active tab with two fading gold lines. -->
     <Style TargetType="TabItem">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -716,32 +684,25 @@
                 <ControlTemplate TargetType="TabItem">
                     <Grid Height="50" Background="Transparent">
                         <Rectangle x:Name="glow" Fill="{StaticResource SelectBrush}" Opacity="0" />
-                        <Rectangle x:Name="top" Height="1" VerticalAlignment="Top" Fill="{StaticResource FadeBoth}" Opacity="0" />
-                        <Rectangle x:Name="bottom" Height="1" VerticalAlignment="Bottom" Fill="{StaticResource FadeBoth}" Opacity="0" />
-                        <Rectangle x:Name="mark" Width="6" Height="6" HorizontalAlignment="Left" Margin="18,0,0,0" Fill="{StaticResource GoldBright}"
-                                   RenderTransformOrigin="0.5,0.5" Opacity="0">
-                            <Rectangle.RenderTransform>
-                                <RotateTransform Angle="45" />
-                            </Rectangle.RenderTransform>
-                        </Rectangle>
-                        <c:Tracked x:Name="header" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" Margin="38,0,12,0"
-                                   VerticalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontSize="16.5" Spacing="2.6"
+                        <Rectangle x:Name="top" Height="1" VerticalAlignment="Top" Fill="{StaticResource FadeLine}" Opacity="0" />
+                        <Rectangle x:Name="bottom" Height="1" VerticalAlignment="Bottom" Fill="{StaticResource FadeLine}" Opacity="0" />
+                        <c:Tracked x:Name="header" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" Margin="36,0,12,0"
+                                   VerticalAlignment="Center" FontFamily="{StaticResource TitleFont}" FontSize="19" Spacing="3"
                                    Foreground="{StaticResource Muted}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="header" Property="Foreground" Value="{StaticResource Text}" />
-                            <Setter TargetName="glow" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="glow" Property="Opacity" Value="0.4" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="header" Property="Foreground" Value="{StaticResource TextBright}" />
-                            <Setter TargetName="glow" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="header" Property="Foreground" Value="{StaticResource GoldBright}" />
+                            <Setter TargetName="glow" Property="Opacity" Value="0.6" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="glow" Property="Opacity" Value="1" />
                             <Setter TargetName="top" Property="Opacity" Value="1" />
                             <Setter TargetName="bottom" Property="Opacity" Value="1" />
-                            <Setter TargetName="mark" Property="Opacity" Value="1" />
                             <Setter TargetName="header" Property="Foreground" Value="{StaticResource GoldBright}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -752,7 +713,7 @@
 
     <!-- ============================================================ Sections and rows -->
 
-    <!-- a heading in spaced golden capitals with a line that fades out, then the rows -->
+    <!-- a heading in spaced gold capitals with a line that fades out, then the rows -->
     <Style x:Key="Section" TargetType="HeaderedContentControl">
         <Setter Property="Margin" Value="0,0,0,28" />
         <Setter Property="Focusable" Value="False" />
@@ -763,18 +724,12 @@
                         <Grid Margin="2,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Rectangle Width="5" Height="5" Margin="1,0,11,0" VerticalAlignment="Center" Fill="{StaticResource Gold}" RenderTransformOrigin="0.5,0.5">
-                                <Rectangle.RenderTransform>
-                                    <RotateTransform Angle="45" />
-                                </Rectangle.RenderTransform>
-                            </Rectangle>
-                            <c:Tracked Grid.Column="1" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center"
-                                       FontFamily="{StaticResource TitleFont}" FontSize="13.5" Spacing="2.6"
+                            <c:Tracked Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource TitleFont}" FontWeight="Medium" FontSize="14" Spacing="2.8"
                                        Foreground="{StaticResource Gold}" />
-                            <Rectangle Grid.Column="2" Height="1" Margin="14,1,0,0" VerticalAlignment="Center" Fill="{StaticResource FadeLine}" Opacity="0.75" />
+                            <Rectangle Grid.Column="1" Height="1" Margin="14,1,0,0" VerticalAlignment="Center" Fill="{StaticResource FadeLine}" Opacity="0.7" />
                         </Grid>
                         <Border Background="{StaticResource PanelBg}">
                             <ContentPresenter />
@@ -790,37 +745,31 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:SettingRow">
-                    <Grid>
-                        <Rectangle x:Name="lit" Fill="{StaticResource SelectBrush}" Opacity="0" />
-                        <Rectangle x:Name="top" Height="1" VerticalAlignment="Top" Fill="{StaticResource FadeBoth}" Opacity="0" />
-                        <Border x:Name="b" Background="Transparent" Padding="18,12" BorderBrush="{StaticResource FadeLineSoft}" BorderThickness="0,0,0,1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                                    <TextBlock x:Name="title" Text="{TemplateBinding Title}" FontSize="17.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
-                                    <TextBlock x:Name="desc" Text="{TemplateBinding Description}" FontSize="14.5" Foreground="{StaticResource Muted}"
-                                               TextWrapping="Wrap" Margin="0,1,0,0" />
-                                </StackPanel>
-                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
-                    </Grid>
+                    <Border x:Name="b" Background="Transparent" Padding="18,12" BorderBrush="{StaticResource FadeLineSoft}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                <TextBlock x:Name="title" Text="{TemplateBinding Title}" FontSize="16" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="desc" Text="{TemplateBinding Description}" FontSize="13.5" Foreground="{StaticResource Muted}"
+                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Description" Value="{x:Null}">
                             <Setter TargetName="desc" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="lit" Property="Opacity" Value="0.5" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource HoverBrush}" />
                             <Setter TargetName="title" Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="lit" Property="Opacity" Value="1" />
-                            <Setter TargetName="top" Property="Opacity" Value="1" />
-                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource FadeBoth}" />
-                            <Setter TargetName="title" Property="Foreground" Value="{StaticResource GoldBright}" />
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource SelectBrush}" />
+                            <Setter TargetName="title" Property="Foreground" Value="{StaticResource TextBright}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -830,7 +779,7 @@
 
     <Style x:Key="Hint" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        <Setter Property="FontSize" Value="14.5" />
+        <Setter Property="FontSize" Value="13.5" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -848,9 +797,9 @@
         <Setter Property="Foreground" Value="{StaticResource Warn}" />
     </Style>
 
-    <!-- a strip across the window for important notes, framed by golden lines that fade at both ends -->
+    <!-- a strip across the window for important notes, framed by lines that fade at both ends -->
     <Style x:Key="Banner" TargetType="Border">
-        <Setter Property="Background" Value="#D9000000" />
+        <Setter Property="Background" Value="{StaticResource FooterBg}" />
         <Setter Property="BorderThickness" Value="0,1,0,1" />
         <Setter Property="Padding" Value="30,11" />
     </Style>
@@ -865,16 +814,16 @@
 
     <Style x:Key="PageTitle" TargetType="c:Tracked">
         <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="26" />
-        <Setter Property="Spacing" Value="4" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="27" />
+        <Setter Property="Spacing" Value="4.5" />
         <Setter Property="Foreground" Value="{StaticResource GoldBright}" />
         <Setter Property="Margin" Value="0,0,0,8" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="PageIntro" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
-        <Setter Property="FontSize" Value="15.5" />
+        <Setter Property="FontSize" Value="14.5" />
         <Setter Property="Margin" Value="0,0,0,26" />
     </Style>
 

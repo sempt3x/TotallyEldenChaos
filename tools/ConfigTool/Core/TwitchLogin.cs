@@ -110,7 +110,8 @@ namespace ChaosConfig.Core
 		static HttpClient CreateClient()
 		{
 			var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			client.DefaultRequestHeaders.UserAgent.ParseAdd("TotallyEldenChaos-Konfig/0.3.0");
+			var version = typeof(TwitchLogin).Assembly.GetName().Version.ToString(3);
+			client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TotallyEldenChaos-Konfig", version));
 			return client;
 		}
 

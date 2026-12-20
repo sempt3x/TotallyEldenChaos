@@ -59,20 +59,25 @@ namespace
 	{
 		::SetThreadDescription(::GetCurrentThread(), L"TotallyEldenChaos init");
 		Log::Init();
-		logger::info("Totally Elden Chaos {} - {}", TEC_VERSION, Paths::ToUtf8(Paths::ModDir()));
-		CrashLog::Install();
+		const auto gameVersion = Mem::GameVersion();
+		const auto versions = std::format("TotallyEldenChaos {}, eldenring.exe {}", TEC_VERSION,
+			gameVersion.empty() ? "(version unknown)" : gameVersion);
+		logger::info("Loading {} - {}", versions, Paths::ToUtf8(Paths::ModDir()));
+		CrashLog::Install(Paths::ModDir(), versions);
+		const CrashLog::Scope init("Initialization");
+		CrashLog::Event("Loading settings");
 
 		auto& config = Config::Get();
 		config.Load();
 
 		// before the game reads the save (title screen)
 		if (config.backupSave) {
+			const CrashLog::Scope backup("Save backup");
 			const int copied = SaveBackup::Run(config.backupsToKeep);
 			logger::info("Save backup: {} file(s) copied", copied);
 		}
 
-		const auto gameVersion = Mem::GameVersion();
-		logger::info("eldenring.exe {}", gameVersion.empty() ? "(version unknown)" : gameVersion);
+		CrashLog::Event("Loading offsets and teleports");
 
 		std::string offsetsError;
 		const bool  offsetsLoaded = Offsets::Load(offsetsError);
@@ -83,6 +88,8 @@ namespace
 
 		// the HUD needs the game's window and swap chain
 		if (const auto window = WaitForGameWindow(120s)) {
+			CrashLog::Install();  // the game may have installed its own handler during startup
+			const CrashLog::Scope overlay("Installing HUD");
 			Controller::Get().SetGameWindow(window);
 			Overlay::Install();
 		} else {
@@ -102,6 +109,7 @@ namespace
 				}
 				std::this_thread::sleep_for(5s);
 			}
+			CrashLog::Event(std::format("Resolved {} of {} patterns", resolved, Offsets::PatternCount()));
 			for (const auto& missing : Offsets::MissingPatterns()) {
 				logger::warn("Pattern not found: {} - effects that need it are switched off", missing);
 			}
@@ -125,7 +133,7 @@ namespace
 
 		Controller::Get().Init();
 		Controller::Get().Start();
-		logger::info("Started");
+		CrashLog::Event("Started");
 		return 0;
 	}
 }

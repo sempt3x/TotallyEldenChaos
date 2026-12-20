@@ -1,20 +1,25 @@
 #include "Config.h"
 #include "Game/SaveBackup.h"
+#include "HUD.h"
 #include "Paths.h"
 #include "Rng.h"
 #include "Twitch/VoteBox.h"
 
 #include <Windows.h>
 #include <fstream>
+#include <imgui.h>
+#include <iostream>
 
 namespace fs = std::filesystem;
 
-namespace Chaos { void TestController(); }
+namespace Chaos { void TestController(); void TestCrashLog(); }
 
 namespace Chaos::Paths
 {
 	const fs::path testRoot = fs::temp_directory_path() / std::format("ChaosTests-{}", ::GetCurrentProcessId());
 	const fs::path& ModDir() { return testRoot; }
+	fs::path LogFile() { return testRoot / "TotallyEldenChaos.log"; }
+	fs::path FontsDir() { return fs::path(TEC_TEST_DATA_DIR) / "Fonts"; }
 	fs::path IniFile() { return testRoot / "test.ini"; }
 	fs::path OffsetsFile() { return testRoot / "offsets.json"; }
 	fs::path TeleportsFile() { return testRoot / "teleports.json"; }
@@ -37,10 +42,14 @@ namespace
 		std::ofstream(Chaos::Paths::IniFile()) <<
 			"[General]\niBackupsToKeep = 08\nfEffectInterval = inf\nfShortDuration = 3,5\n"
 			"[Effects]\nexample = 0x10\n[UI]\nsFontFile = ; empty value\nbStreamerMode = true\n"
+			"bVotePanelRight = true\nbShowVoteDetails = 1\nsAccentColor = #E8E3D6\nfScale = 1.0\n[Twitch]\nbRandomVoteNumbers = true\n"
 			"[Hotkeys]\nsStreamerMode = Shift+F6\n";
 		Chaos::Config config;
 		Check(!config.streamerMode && config.hotkeyStreamerMode.DisplayName(true) == "Ctrl+F10", "Streamer defaults changed");
+		Check(config.uiScale == 1.2f && config.accentColor == 0xC9A962 && !config.votePanelRight && !config.showVoteDetails, "HUD defaults");
 		config.Load();
+		Check(config.votePanelRight && config.showVoteDetails && config.randomVoteNumbers, "New voting settings lost");
+		Check(config.uiScale == 1.0f && config.accentColor == 0xE8E3D6, "Existing HUD settings lost");
 		Check(config.streamerMode && config.hotkeyStreamerMode.DisplayName(true) == "Shift+F6", "Failed to parse streamer settings");
 		Check(config.backupsToKeep == 8, "Leading zero changed the backup limit");
 		Check(config.effectInterval == 30.0f, "Infinite interval accepted");
@@ -108,10 +117,84 @@ namespace
 		Check(std::ranges::distance(fs::directory_iterator(prior.parent_path())) == 2, "Co-op snapshot missing");
 	}
 
+	void TestVoteLayout()
+	{
+		using Chaos::VoteLayout;
+		for (float zoom : { 0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 4.0f }) {
+			const VoteLayout left{ 1920, 1080, zoom, false };
+			const VoteLayout right{ 1920, 1080, zoom, true };
+			Check(left.nameSize == 26 * left.scale && left.digitSize == 36, "Vote text sizes");
+			Check(left.rowHeight > std::max(left.digitSize, left.nameSize), "Vote text fits its row");
+			Check(left.RowTop(1) > left.RowTop(0) + left.rowHeight, "Gap between vote rows");
+			for (float width : { 120.0f, 375.0f }) {
+				Check(left.Left(width) == left.edge, "Left alignment");
+				Check(std::abs(right.Left(width) + width - (1920 - left.edge)) < 0.001f, "Right alignment");
+			}
+			Check(left.EffectOffset(4) == 0 && right.EffectOffset(0) == 0, "No unnecessary effect offset");
+			for (std::size_t count : { 1, 3, 4 }) {
+				const float bottom = right.RowTop(count - 1) + right.rowHeight;
+				Check(bottom < 41 * right.scale + right.EffectOffset(count), "Votes overlap active effects");
+				Check(bottom + 48 * right.scale < 41 * right.scale + right.EffectOffset(count, 2), "Vote status overlaps effects");
+				Check(left.RowTop(0) >= 215 && left.RowTop(count - 1) + left.rowHeight < 1080, "Left vote bounds");
+				Check(bottom < 1080, "Vote rows extend off screen");
+			}
+			Check(VoteLayout{ 1280, 720, zoom, false }.digitSize == 24 &&
+			          VoteLayout{ 3840, 2160, zoom, true }.digitSize == 72, "Vote digits must follow resolution");
+		}
+	}
+
+	void TestHUD()
+	{
+		using namespace Chaos;
+		ImGui::CreateContext();
+		auto& io = ImGui::GetIO();
+		io.IniFilename = nullptr;
+		io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
+		io.DisplaySize = { 1920, 1080 };
+		io.DeltaTime = 0.25f;
+		HUD hud;
+		hud.LoadFonts();
+		Check(io.Fonts->Fonts.Size == 4, "Missing bundled HUD fonts");
+
+		auto& config = Config::Get();
+		config = Config{};
+		HUDSnapshot snapshot;
+		const auto draw = [&] {
+			ImGui::NewFrame();
+			hud.Draw(ImGui::GetBackgroundDrawList(), snapshot, io.DisplaySize.x, io.DisplaySize.y, io.DeltaTime);
+			ImGui::Render();
+			return ImGui::GetDrawData()->TotalVtxCount;
+		};
+		Check(draw() == 0, "HUD visible on loading screen");
+		snapshot.visible = true;
+		snapshot.progress = 0.5f;
+		const auto timer = draw();
+		snapshot.vote.shown = true;
+		snapshot.vote.round = 1;
+		snapshot.vote.options = { { 1, "Zeitlupe", 1 }, { 7, "Zufälliger Effekt", 2 } };
+		snapshot.vote.totalVotes = 3;
+		const auto compact = draw();
+		config.showVoteDetails = config.votePanelRight = true;
+		Check(timer > 0 && compact > timer && draw() > compact, "Timer or voting UI missing");
+		snapshot.entries.push_back({ 1, "Tränke", true, 30, 12 });
+		snapshot.lastEffect = "Tränke";
+		snapshot.triggerAge = 1.0f;
+		config.showEffectBanner = true;
+		Check(draw() > compact, "Active effects not drawn");
+		snapshot.streamerMode = true;
+		Check(draw() == 0, "Streamer mode leaked the HUD");
+		snapshot.toast = { 1, "Test", "Warnung", true };
+		Check(draw() > 0, "Streamer mode hid a startup warning");
+		ImGui::DestroyContext();
+	}
+
 	void TestVoting()
 	{
 		auto& box = Chaos::VoteBox::Get();
-		box.Open(3, 4);
+		using Chaos::VoteNumberMode;
+		Check(box.Open(1, 3, VoteNumberMode::kAlternating) == std::vector<int>{ 1 }, "Short first round");
+		box.Close();
+		Check(box.Open(3, 3, VoteNumberMode::kAlternating) == std::vector<int>{ 4, 5, 6 }, "Late votes could cross rounds");
 		box.Submit("one", "4");
 		box.Submit("one", " 5 ");
 		box.Submit("two", "3");
@@ -121,6 +204,23 @@ namespace
 		box.Close();
 		box.Submit("two", "4");
 		Check(box.GetTally().total == 0, "Closed round accepted votes");
+		auto previous = box.Open(4, 4, VoteNumberMode::kFixed);
+		Check(previous == std::vector<int>{ 1, 2, 3, 4 }, "Fixed numbers");
+		for (int round = 0; round < 100; ++round) {
+			box.Close();
+			const auto numbers = box.Open(4, 4, VoteNumberMode::kRandom);
+			Check(numbers.size() == 4, "Missing random numbers");
+			for (int old : previous) {
+				box.Submit("late", std::to_string(old));
+			}
+			for (std::size_t i = 0; i < numbers.size(); ++i) {
+				Check(numbers[i] >= 1 && numbers[i] <= 9, "Invalid digit");
+				box.Submit(std::to_string(i), std::to_string(numbers[i]));
+			}
+			Check(box.GetTally().counts == std::vector<int>{ 1, 1, 1, 1 }, "Duplicate or reused digit");
+			previous = numbers;
+		}
+		box.Close();
 	}
 }
 
@@ -133,13 +233,16 @@ int main()
 	try {
 		TestConfig();
 		TestBackups();
+		TestVoteLayout();
 		TestVoting();
 		Chaos::TestController();
+		TestHUD();
+		Chaos::TestCrashLog();
 		fs::remove_all(root);
 		logger::info("All tests passed");
 		return 0;
 	} catch (const std::exception& e) {
-		logger::error("Test failed: {} (files in {})", e.what(), root.string());
+		std::cerr << "Test failed: " << e.what() << " (files in " << root << ")\n";
 		return 1;
 	}
 }

@@ -20,7 +20,7 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <AssemblyName>TotallyEldenChaos-Konfig</AssemblyName>
     <RootNamespace>ChaosConfig</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Totally Elden Chaos</Product>
     <AssemblyTitle>Totally Elden Chaos - Konfiguration</AssemblyTitle>
@@ -33,7 +33,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Cinzel and EB Garamond (SIL Open Font License, Fonts\OFL.txt), built into the .exe -->
+    <!-- Barlow Condensed and Barlow Semi Condensed (SIL Open Font License, Fonts\OFL.txt), built into the .exe -->
     <Resource Include="Fonts\*.ttf" />
   </ItemGroup>
 
